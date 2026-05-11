@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xcodebuild -project SorterMa.xcodeproj -scheme SorterMa -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -configuration Debug clean build)",
+      "Bash(/bin/ls *)",
+      "Bash(env)",
+      "Bash(defaults read *)",
+      "Bash(xcodebuild -project SorterMa.xcodeproj -scheme SorterMa -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build)",
+      "Bash(/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project \"/Users/hades/Desktop/Code/26/待用/mah/0509-1/SorterMa/SorterMa.xcodeproj\" -scheme SorterMa -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build)",
+      "Bash(open *)",
+      "Bash(xcodebuild *)"
+    ]
+  }
+}

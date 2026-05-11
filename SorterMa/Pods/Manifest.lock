@@ -1,0 +1,22 @@
+PODS:
+  - Adjust (5.5.3):
+    - Adjust/Adjust (= 5.5.3)
+  - Adjust/Adjust (5.5.3):
+    - AdjustSignature (= 3.62.0)
+  - AdjustSignature (3.62.0)
+
+DEPENDENCIES:
+  - Adjust
+
+SPEC REPOS:
+  trunk:
+    - Adjust
+    - AdjustSignature
+
+SPEC CHECKSUMS:
+  Adjust: 62f433e6c0d021cb9d46ca7d9806736d29313767
+  AdjustSignature: 682d788005a6e21557913a9dc0381ae8d943ca0a
+
+PODFILE CHECKSUM: 4cd114851c536a18627dd8e38be6318905e5b24c
+
+COCOAPODS: 1.16.2
