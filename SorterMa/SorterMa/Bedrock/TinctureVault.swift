@@ -7,34 +7,34 @@ import UIKit
 
 enum TinctureVault {
 
-    static let voidBlack   = hex(0x0E1030)
-    static let abyssIndigo = hex(0x1A1C4A)
-    static let duskPlum    = hex(0x36246C)
-    static let velvetNight = hex(0x221A46)
+    static let voidBlack   = hex(0xF3ECDA)
+    static let abyssIndigo = hex(0xE9DEC1)
+    static let duskPlum    = hex(0xDDD0AC)
+    static let velvetNight = hex(0x2A2418)
 
-    static let peachBloom  = hex(0xFFA26B)
-    static let mangoGlow   = hex(0xFFC56B)
-    static let hibiscus    = hex(0xFF6E9C)
-    static let orchid      = hex(0xB86BFF)
-    static let aquaFlare   = hex(0x4FE1E8)
-    static let limeZest    = hex(0xB6F36A)
-    static let amberFlame  = hex(0xFF8A3D)
-    static let cobaltSky   = hex(0x3D6BFF)
-    static let emberRose   = hex(0xFF4D7A)
+    static let peachBloom  = hex(0xE07A5F)
+    static let mangoGlow   = hex(0xE3B23C)
+    static let hibiscus    = hex(0xC23B22)
+    static let orchid      = hex(0x6D4C8E)
+    static let aquaFlare   = hex(0x4B7F8E)
+    static let limeZest    = hex(0x5D7E4B)
+    static let amberFlame  = hex(0xCF7A35)
+    static let cobaltSky   = hex(0x2C4870)
+    static let emberRose   = hex(0xB13A4C)
 
     static let porcelain   = UIColor(white: 1, alpha: 1)
-    static let parchment   = hex(0xF5EEDC)
-    static let softIvory   = hex(0xFFF7EA)
-    static let fogGrey     = UIColor(white: 0.85, alpha: 1)
-    static let cinderGrey  = hex(0x3B3D58)
+    static let parchment   = hex(0xFAF3E0)
+    static let softIvory   = hex(0xFFF8EB)
+    static let fogGrey     = hex(0xC4B89A)
+    static let cinderGrey  = hex(0x6B5E47)
 
-    static let suitChar    = hibiscus
-    static let suitDots    = aquaFlare
-    static let suitTiao    = limeZest
+    static let suitChar    = hex(0xB13A4C)
+    static let suitDots    = hex(0x2C4870)
+    static let suitTiao    = hex(0x5D7E4B)
 
-    static let perilCrimson = hex(0xFF3E6C)
-    static let warnAmber    = hex(0xFFB648)
-    static let tranquilTeal = hex(0x2BD5C4)
+    static let perilCrimson = hex(0xA02828)
+    static let warnAmber    = hex(0xCF7A35)
+    static let tranquilTeal = hex(0x4B7F8E)
 
     static func hex(_ v: Int, alpha: CGFloat = 1) -> UIColor {
         let r = CGFloat((v >> 16) & 0xFF) / 255
@@ -48,21 +48,21 @@ enum GlyphScribe {
 
     static func heading(_ size: CGFloat, heavy: Bool = true) -> UIFont {
         let weight: UIFont.Weight = heavy ? .heavy : .bold
-        if let f = UIFont(name: heavy ? "AvenirNext-Heavy" : "AvenirNext-Bold", size: size) {
+        if let f = UIFont(name: heavy ? "Georgia-Bold" : "Georgia", size: size) {
             return f
         }
         return .systemFont(ofSize: size, weight: weight)
     }
 
     static func body(_ size: CGFloat, medium: Bool = false) -> UIFont {
-        if let f = UIFont(name: medium ? "AvenirNext-Medium" : "AvenirNext-Regular", size: size) {
+        if let f = UIFont(name: medium ? "Georgia" : "Georgia", size: size) {
             return f
         }
         return .systemFont(ofSize: size, weight: medium ? .medium : .regular)
     }
 
     static func digit(_ size: CGFloat) -> UIFont {
-        if let f = UIFont(name: "AvenirNext-Heavy", size: size) {
+        if let f = UIFont(name: "Courier-Bold", size: size) {
             return f
         }
         return .monospacedDigitSystemFont(ofSize: size, weight: .heavy)

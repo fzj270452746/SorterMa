@@ -28,7 +28,8 @@ final class ParchmentDialog: UIViewController {
 
     private let scrim = UIView()
     private let card = UIView()
-    private let crest = PlinthGradient(hues: [TinctureVault.orchid, TinctureVault.cobaltSky])
+    private let topBand = UIView()
+    private let bottomBand = UIView()
     private let crown = UIImageView()
     private let titleScribe = UILabel()
     private let bodyScribe = UILabel()
@@ -57,7 +58,7 @@ final class ParchmentDialog: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
-        scrim.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        scrim.backgroundColor = TinctureVault.velvetNight.withAlphaComponent(0.45)
         scrim.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrim)
         NSLayoutConstraint.activate([
@@ -67,17 +68,21 @@ final class ParchmentDialog: UIViewController {
             scrim.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
 
+        let accent = theme.hues.first ?? TinctureVault.hibiscus
+
         card.backgroundColor = TinctureVault.softIvory
-        card.layer.cornerRadius = HeftRuler.corner(28)
+        card.layer.cornerRadius = 4
+        card.layer.borderColor = TinctureVault.velvetNight.withAlphaComponent(0.7).cgColor
+        card.layer.borderWidth = 1.2
         card.layer.shadowColor = UIColor.black.cgColor
-        card.layer.shadowOpacity = 0.35
-        card.layer.shadowRadius = 22
-        card.layer.shadowOffset = .init(width: 0, height: 8)
+        card.layer.shadowOpacity = 0.32
+        card.layer.shadowRadius = 18
+        card.layer.shadowOffset = .init(width: 0, height: 4)
         card.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(card)
 
         let pad: CGFloat = HeftRuler.isPad ? 60 : 28
-        let maxW: CGFloat = HeftRuler.isPad ? 460 : 340
+        let maxW: CGFloat = HeftRuler.isPad ? 440 : 320
         let widthFill = card.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -pad * 2)
         widthFill.priority = .defaultHigh
         NSLayoutConstraint.activate([
@@ -89,76 +94,87 @@ final class ParchmentDialog: UIViewController {
             widthFill
         ])
 
-        crest.dye(with: theme.hues)
-        crest.layer.cornerRadius = HeftRuler.corner(38)
-        crest.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(crest)
+        topBand.backgroundColor = accent
+        topBand.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(topBand)
+
+        bottomBand.backgroundColor = accent
+        bottomBand.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(bottomBand)
+
         NSLayoutConstraint.activate([
-            crest.centerXAnchor.constraint(equalTo: card.centerXAnchor),
-            crest.topAnchor.constraint(equalTo: card.topAnchor, constant: -36),
-            crest.widthAnchor.constraint(equalToConstant: 76),
-            crest.heightAnchor.constraint(equalToConstant: 76)
+            topBand.topAnchor.constraint(equalTo: card.topAnchor),
+            topBand.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            topBand.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            topBand.heightAnchor.constraint(equalToConstant: 10),
+
+            bottomBand.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            bottomBand.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            bottomBand.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            bottomBand.heightAnchor.constraint(equalToConstant: 10)
         ])
 
         crown.image = UIImage(systemName: glyphName)
-        crown.tintColor = .white
+        crown.tintColor = accent
         crown.contentMode = .scaleAspectFit
-        crown.preferredSymbolConfiguration = .init(pointSize: 30, weight: .bold)
+        crown.preferredSymbolConfiguration = .init(pointSize: 26, weight: .bold)
         crown.translatesAutoresizingMaskIntoConstraints = false
-        crest.addSubview(crown)
-        NSLayoutConstraint.activate([
-            crown.centerXAnchor.constraint(equalTo: crest.centerXAnchor),
-            crown.centerYAnchor.constraint(equalTo: crest.centerYAnchor),
-            crown.widthAnchor.constraint(equalToConstant: 36),
-            crown.heightAnchor.constraint(equalToConstant: 36)
-        ])
+        card.addSubview(crown)
 
         titleScribe.text = header
         titleScribe.textColor = TinctureVault.velvetNight
-        titleScribe.font = GlyphScribe.heading(22, heavy: true)
-        titleScribe.textAlignment = .center
+        titleScribe.font = GlyphScribe.heading(20, heavy: true)
+        titleScribe.textAlignment = .left
         titleScribe.numberOfLines = 0
 
         bodyScribe.text = lore
         bodyScribe.textColor = TinctureVault.cinderGrey
-        bodyScribe.font = GlyphScribe.body(15)
-        bodyScribe.textAlignment = .center
+        bodyScribe.font = GlyphScribe.body(14)
+        bodyScribe.textAlignment = .left
         bodyScribe.numberOfLines = 0
 
         buttonRail.axis = .vertical
-        buttonRail.spacing = 12
+        buttonRail.spacing = 10
         buttonRail.alignment = .fill
 
-        let column = UIStackView(arrangedSubviews: [titleScribe, bodyScribe, buttonRail])
+        let headRow = UIStackView(arrangedSubviews: [crown, titleScribe])
+        headRow.axis = .horizontal
+        headRow.alignment = .center
+        headRow.spacing = 10
+        headRow.translatesAutoresizingMaskIntoConstraints = false
+
+        let column = UIStackView(arrangedSubviews: [headRow, bodyScribe, buttonRail])
         column.axis = .vertical
         column.spacing = 14
         column.alignment = .fill
         column.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(column)
         NSLayoutConstraint.activate([
-            column.topAnchor.constraint(equalTo: crest.bottomAnchor, constant: 16),
+            column.topAnchor.constraint(equalTo: topBand.bottomAnchor, constant: 22),
             column.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
             column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
-            column.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22)
+            column.bottomAnchor.constraint(equalTo: bottomBand.topAnchor, constant: -22),
+            crown.widthAnchor.constraint(equalToConstant: 28),
+            crown.heightAnchor.constraint(equalToConstant: 28)
         ])
 
         for choice in choices {
             let pad = PressableLozenge(title: choice.label, hues: choice.hues)
-            pad.heightAnchor.constraint(equalToConstant: 50).isActive = true
+            pad.heightAnchor.constraint(equalToConstant: 46).isActive = true
             pad.grip = { [weak self] in
                 self?.dismiss(animated: true) { choice.action() }
             }
             buttonRail.addArrangedSubview(pad)
         }
 
-        card.transform = CGAffineTransform(scaleX: 0.7, y: 0.7).translatedBy(x: 0, y: 30)
+        card.transform = CGAffineTransform(translationX: 0, y: 30)
         card.alpha = 0
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        UIView.animate(withDuration: 0.4, delay: 0,
-                       usingSpringWithDamping: 0.7, initialSpringVelocity: 0.4,
+        UIView.animate(withDuration: 0.32, delay: 0,
+                       usingSpringWithDamping: 0.85, initialSpringVelocity: 0.4,
                        options: [.curveEaseOut]) {
             self.card.transform = .identity
             self.card.alpha = 1

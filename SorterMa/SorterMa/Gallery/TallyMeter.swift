@@ -8,8 +8,8 @@ import UIKit
 final class TallyMeter: UIView {
 
     private let trough = UIView()
-    private let bead = PlinthGradient(hues: [TinctureVault.limeZest, TinctureVault.aquaFlare])
-    private let frostShine = UIView()
+    private let bead = UIView()
+    private let segmentLayer = CAShapeLayer()
     private var beadWidth: NSLayoutConstraint?
 
     var ratio: CGFloat = 0 {
@@ -24,7 +24,10 @@ final class TallyMeter: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func layoutGuts() {
-        trough.backgroundColor = UIColor.white.withAlphaComponent(0.16)
+        trough.backgroundColor = TinctureVault.parchment
+        trough.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.45).cgColor
+        trough.layer.borderWidth = 0.6
+        trough.layer.cornerRadius = 1
         trough.translatesAutoresizingMaskIntoConstraints = false
         addSubview(trough)
         NSLayoutConstraint.activate([
@@ -34,6 +37,7 @@ final class TallyMeter: UIView {
             trough.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
 
+        bead.backgroundColor = TinctureVault.tranquilTeal
         bead.translatesAutoresizingMaskIntoConstraints = false
         trough.addSubview(bead)
         let w = bead.widthAnchor.constraint(equalToConstant: 0)
@@ -45,36 +49,34 @@ final class TallyMeter: UIView {
             w
         ])
 
-        frostShine.backgroundColor = UIColor.white.withAlphaComponent(0.35)
-        frostShine.translatesAutoresizingMaskIntoConstraints = false
-        bead.addSubview(frostShine)
-        NSLayoutConstraint.activate([
-            frostShine.topAnchor.constraint(equalTo: bead.topAnchor, constant: 2),
-            frostShine.leadingAnchor.constraint(equalTo: bead.leadingAnchor, constant: 4),
-            frostShine.trailingAnchor.constraint(equalTo: bead.trailingAnchor, constant: -4),
-            frostShine.heightAnchor.constraint(equalToConstant: 3)
-        ])
+        segmentLayer.strokeColor = TinctureVault.parchment.cgColor
+        segmentLayer.lineWidth = 1
+        layer.addSublayer(segmentLayer)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let r = bounds.height * 0.5
-        trough.layer.cornerRadius = r
-        trough.clipsToBounds = true
-        bead.layer.cornerRadius = r
-        frostShine.layer.cornerRadius = 1.5
         reflow()
+        let segs: Int = 8
+        let path = UIBezierPath()
+        for i in 1..<segs {
+            let x = bounds.width * CGFloat(i) / CGFloat(segs)
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x, y: bounds.height))
+        }
+        segmentLayer.path = path.cgPath
+        segmentLayer.frame = bounds
     }
 
     private func reflow() {
         let trim = max(0, min(1, ratio))
         beadWidth?.constant = bounds.width * trim
         if trim < 0.5 {
-            bead.dye(with: [TinctureVault.tranquilTeal, TinctureVault.aquaFlare])
+            bead.backgroundColor = TinctureVault.tranquilTeal
         } else if trim < 0.8 {
-            bead.dye(with: [TinctureVault.mangoGlow, TinctureVault.amberFlame])
+            bead.backgroundColor = TinctureVault.amberFlame
         } else {
-            bead.dye(with: [TinctureVault.amberFlame, TinctureVault.perilCrimson])
+            bead.backgroundColor = TinctureVault.perilCrimson
         }
     }
 }

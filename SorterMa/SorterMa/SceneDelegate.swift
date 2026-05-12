@@ -14,7 +14,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         win.rootViewController = PortalDeckController()
         window = win
         win.makeKeyAndVisible()
-        win.overrideUserInterfaceStyle = .dark
+        win.overrideUserInterfaceStyle = .light
     }
     
     func sceneDidBecomeActive(_ scene: UIScene) {

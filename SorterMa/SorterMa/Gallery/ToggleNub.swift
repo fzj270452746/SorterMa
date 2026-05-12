@@ -7,8 +7,10 @@ import UIKit
 
 final class ToggleNub: UIView {
 
-    private let trough = PlinthGradient(hues: [TinctureVault.cinderGrey, TinctureVault.cinderGrey])
+    private let trough = UIView()
     private let knob = UIView()
+    private let onMark = UILabel()
+    private let offMark = UILabel()
     private var leftPin: NSLayoutConstraint?
     private var rightPin: NSLayoutConstraint?
 
@@ -28,8 +30,12 @@ final class ToggleNub: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func layoutGuts() {
-        addSubview(trough)
+        trough.backgroundColor = TinctureVault.parchment
+        trough.layer.borderColor = TinctureVault.cinderGrey.cgColor
+        trough.layer.borderWidth = 1
+        trough.layer.cornerRadius = 3
         trough.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(trough)
         NSLayoutConstraint.activate([
             trough.topAnchor.constraint(equalTo: topAnchor),
             trough.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -37,29 +43,42 @@ final class ToggleNub: UIView {
             trough.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
 
-        knob.backgroundColor = .white
-        knob.layer.shadowColor = UIColor.black.cgColor
-        knob.layer.shadowOpacity = 0.25
-        knob.layer.shadowRadius = 4
-        knob.layer.shadowOffset = .init(width: 0, height: 2)
-        knob.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(knob)
-        leftPin  = knob.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4)
-        rightPin = knob.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4)
+        offMark.text = "OFF"
+        offMark.textColor = TinctureVault.cinderGrey
+        offMark.font = GlyphScribe.heading(9, heavy: true)
+        offMark.translatesAutoresizingMaskIntoConstraints = false
+        trough.addSubview(offMark)
+
+        onMark.text = "ON"
+        onMark.textColor = TinctureVault.cinderGrey
+        onMark.font = GlyphScribe.heading(9, heavy: true)
+        onMark.translatesAutoresizingMaskIntoConstraints = false
+        trough.addSubview(onMark)
+
         NSLayoutConstraint.activate([
-            knob.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            knob.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
-            knob.widthAnchor.constraint(equalTo: heightAnchor, constant: -8)
+            onMark.leadingAnchor.constraint(equalTo: trough.leadingAnchor, constant: 6),
+            onMark.centerYAnchor.constraint(equalTo: trough.centerYAnchor),
+            offMark.trailingAnchor.constraint(equalTo: trough.trailingAnchor, constant: -6),
+            offMark.centerYAnchor.constraint(equalTo: trough.centerYAnchor)
         ])
-        leftPin?.isActive = !pressed
-        rightPin?.isActive = pressed
+
+        knob.backgroundColor = TinctureVault.hibiscus
+        knob.translatesAutoresizingMaskIntoConstraints = false
+        trough.addSubview(knob)
+        leftPin  = knob.leadingAnchor.constraint(equalTo: trough.leadingAnchor, constant: 2)
+        rightPin = knob.trailingAnchor.constraint(equalTo: trough.trailingAnchor, constant: -2)
+        NSLayoutConstraint.activate([
+            knob.topAnchor.constraint(equalTo: trough.topAnchor, constant: 2),
+            knob.bottomAnchor.constraint(equalTo: trough.bottomAnchor, constant: -2),
+            knob.widthAnchor.constraint(equalTo: trough.widthAnchor, multiplier: 0.5, constant: -2)
+        ])
+        leftPin?.isActive = pressed
+        rightPin?.isActive = !pressed
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        trough.layer.cornerRadius = bounds.height * 0.5
-        trough.clipsToBounds = true
-        knob.layer.cornerRadius = (bounds.height - 8) * 0.5
+        knob.layer.cornerRadius = 2
         reflow(animated: false)
     }
 
@@ -70,16 +89,12 @@ final class ToggleNub: UIView {
     }
 
     private func reflow(animated: Bool) {
-        leftPin?.isActive = !pressed
-        rightPin?.isActive = pressed
-        if pressed {
-            trough.dye(with: [TinctureVault.amberFlame, TinctureVault.hibiscus])
-        } else {
-            trough.dye(with: [TinctureVault.cinderGrey, TinctureVault.cinderGrey])
-        }
+        leftPin?.isActive = pressed
+        rightPin?.isActive = !pressed
+        knob.backgroundColor = pressed ? TinctureVault.hibiscus : TinctureVault.fogGrey
         if animated {
-            UIView.animate(withDuration: 0.28, delay: 0,
-                           usingSpringWithDamping: 0.7, initialSpringVelocity: 0.5,
+            UIView.animate(withDuration: 0.24, delay: 0,
+                           usingSpringWithDamping: 0.75, initialSpringVelocity: 0.5,
                            options: [.beginFromCurrentState]) {
                 self.layoutIfNeeded()
             }

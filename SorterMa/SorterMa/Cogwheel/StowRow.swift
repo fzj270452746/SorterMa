@@ -34,27 +34,33 @@ final class StowRow: SKNode {
     required init?(coder: NSCoder) { fatalError() }
 
     private func forge() {
-        let pane = SKShapeNode(rectOf: dimensions, cornerRadius: 18)
-        pane.fillColor = TinctureVault.velvetNight.withAlphaComponent(0.55)
-        pane.strokeColor = TinctureVault.orchid.withAlphaComponent(0.5)
-        pane.lineWidth = 1.4
+        let pane = SKShapeNode(rectOf: dimensions, cornerRadius: 4)
+        pane.fillColor = TinctureVault.softIvory
+        pane.strokeColor = TinctureVault.cinderGrey
+        pane.lineWidth = 1
         addChild(pane)
 
-        let title = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-        title.text = "STOW CARDS"
+        let topStripe = SKShapeNode(rectOf: CGSize(width: dimensions.width, height: 4))
+        topStripe.fillColor = TinctureVault.hibiscus
+        topStripe.strokeColor = .clear
+        topStripe.position = CGPoint(x: 0, y: dimensions.height / 2 - 2)
+        addChild(topStripe)
+
+        let title = SKLabelNode(fontNamed: "Georgia-Bold")
+        title.text = "STOW · 待"
         title.fontSize = 11
-        title.fontColor = UIColor.white.withAlphaComponent(0.72)
-        title.position = CGPoint(x: -dimensions.width / 2 + 14, y: dimensions.height / 2 - 16)
+        title.fontColor = TinctureVault.velvetNight
+        title.position = CGPoint(x: -dimensions.width / 2 + 14, y: dimensions.height / 2 - 18)
         title.horizontalAlignmentMode = .left
         addChild(title)
 
         let pitch = (dimensions.width - 24) / CGFloat(slotCount)
         let baseX = -dimensions.width / 2 + pitch / 2 + 12
         for i in 0..<slotCount {
-            let slot = SKShapeNode(rectOf: cellSize, cornerRadius: 12)
-            slot.fillColor = UIColor.white.withAlphaComponent(0.06)
-            slot.strokeColor = UIColor.white.withAlphaComponent(0.25)
-            slot.lineWidth = 1
+            let slot = SKShapeNode(rectOf: cellSize, cornerRadius: 3)
+            slot.fillColor = TinctureVault.parchment
+            slot.strokeColor = TinctureVault.cinderGrey.withAlphaComponent(0.55)
+            slot.lineWidth = 0.8
             slot.position = CGPoint(x: baseX + CGFloat(i) * pitch, y: -6)
             addChild(slot)
             slotBoxes.append(slot)

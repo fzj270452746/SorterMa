@@ -42,7 +42,7 @@ final class PrimerScrollController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor.black.withAlphaComponent(0.6)
+        view.backgroundColor = TinctureVault.velvetNight.withAlphaComponent(0.5)
 
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
@@ -54,13 +54,26 @@ final class PrimerScrollController: UIViewController {
         ])
 
         card.backgroundColor = TinctureVault.softIvory
-        card.layer.cornerRadius = HeftRuler.corner(28)
+        card.layer.cornerRadius = 4
+        card.layer.borderColor = TinctureVault.velvetNight.withAlphaComponent(0.7).cgColor
+        card.layer.borderWidth = 1.2
         card.layer.shadowColor = UIColor.black.cgColor
         card.layer.shadowOpacity = 0.3
         card.layer.shadowRadius = 18
         card.layer.shadowOffset = .init(width: 0, height: 6)
         card.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(card)
+
+        let topBand = UIView()
+        topBand.backgroundColor = TinctureVault.limeZest
+        topBand.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(topBand)
+        NSLayoutConstraint.activate([
+            topBand.topAnchor.constraint(equalTo: card.topAnchor),
+            topBand.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            topBand.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            topBand.heightAnchor.constraint(equalToConstant: 8)
+        ])
 
         let pad: CGFloat = HeftRuler.isPad ? 60 : 18
         let widthFill = card.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -pad * 2)
@@ -90,7 +103,6 @@ final class PrimerScrollController: UIViewController {
         pagePins.currentPageIndicatorTintColor = TinctureVault.hibiscus
         pagePins.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(pagePins)
-
         nextCrest.grip = { [weak self] in self?.advanceOrFinish() }
         card.addSubview(nextCrest)
         nextCrest.translatesAutoresizingMaskIntoConstraints = false

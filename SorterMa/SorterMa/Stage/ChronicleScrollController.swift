@@ -20,7 +20,7 @@ final class ChronicleScrollController: UIViewController {
         super.viewDidLoad()
         modalPresentationStyle = .overFullScreen
         modalTransitionStyle = .crossDissolve
-        view.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+        view.backgroundColor = TinctureVault.velvetNight.withAlphaComponent(0.4)
 
         view.addSubview(backdrop)
         backdrop.translatesAutoresizingMaskIntoConstraints = false
@@ -30,16 +30,29 @@ final class ChronicleScrollController: UIViewController {
             backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-        backdrop.alpha = 0.55
+        backdrop.alpha = 0.5
 
         card.backgroundColor = TinctureVault.softIvory
-        card.layer.cornerRadius = HeftRuler.corner(28)
+        card.layer.cornerRadius = 4
+        card.layer.borderColor = TinctureVault.velvetNight.withAlphaComponent(0.7).cgColor
+        card.layer.borderWidth = 1.2
         card.layer.shadowColor = UIColor.black.cgColor
         card.layer.shadowOpacity = 0.3
         card.layer.shadowRadius = 18
         card.layer.shadowOffset = .init(width: 0, height: 6)
         card.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(card)
+
+        let topBand = UIView()
+        topBand.backgroundColor = TinctureVault.hibiscus
+        topBand.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(topBand)
+        NSLayoutConstraint.activate([
+            topBand.topAnchor.constraint(equalTo: card.topAnchor),
+            topBand.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            topBand.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            topBand.heightAnchor.constraint(equalToConstant: 8)
+        ])
 
         titleScribe.text = "Chronicle"
         titleScribe.font = GlyphScribe.heading(22, heavy: true)
@@ -116,7 +129,9 @@ final class ChronicleScrollController: UIViewController {
     private func buildSummary() -> UIView {
         let plate = UIView()
         plate.backgroundColor = TinctureVault.parchment
-        plate.layer.cornerRadius = 14
+        plate.layer.cornerRadius = 3
+        plate.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.4).cgColor
+        plate.layer.borderWidth = 0.6
 
         let runs = makeStat(title: "Runs", value: "\(CairnStore.totalRuns)")
         let melds = makeStat(title: "Melds", value: "\(CairnStore.totalMelds)")
@@ -192,20 +207,18 @@ final class ChronicleScrollController: UIViewController {
 
     private func buildEntry(_ entry: ChronicleEntry) -> UIView {
         let plate = UIView()
-        plate.backgroundColor = .white
-        plate.layer.cornerRadius = 12
-        plate.layer.shadowColor = UIColor.black.cgColor
-        plate.layer.shadowOpacity = 0.05
-        plate.layer.shadowRadius = 4
-        plate.layer.shadowOffset = .init(width: 0, height: 2)
+        plate.backgroundColor = TinctureVault.softIvory
+        plate.layer.cornerRadius = 3
+        plate.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.35).cgColor
+        plate.layer.borderWidth = 0.6
 
         let mode = BoutMode(rawValue: entry.modeTag) ?? .endless
         let badge = UILabel()
-        badge.text = " \(mode.headline) "
+        badge.text = " \(mode.kanji) \(mode.headline) "
         badge.font = GlyphScribe.body(11, medium: true)
         badge.textColor = .white
-        badge.backgroundColor = mode.palette.first ?? TinctureVault.orchid
-        badge.layer.cornerRadius = 8
+        badge.backgroundColor = mode.palette.first ?? TinctureVault.hibiscus
+        badge.layer.cornerRadius = 2
         badge.layer.masksToBounds = true
         badge.textAlignment = .center
 

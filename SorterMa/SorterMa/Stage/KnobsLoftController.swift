@@ -26,7 +26,7 @@ final class KnobsLoftController: UIViewController {
         super.viewDidLoad()
         modalPresentationStyle = .overFullScreen
         modalTransitionStyle = .crossDissolve
-        view.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        view.backgroundColor = TinctureVault.velvetNight.withAlphaComponent(0.45)
 
         view.addSubview(backdrop)
         backdrop.translatesAutoresizingMaskIntoConstraints = false
@@ -36,16 +36,29 @@ final class KnobsLoftController: UIViewController {
             backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-        backdrop.alpha = 0.6
+        backdrop.alpha = 0.55
 
         cardSheet.backgroundColor = TinctureVault.softIvory
-        cardSheet.layer.cornerRadius = HeftRuler.corner(28)
+        cardSheet.layer.cornerRadius = 4
+        cardSheet.layer.borderColor = TinctureVault.velvetNight.withAlphaComponent(0.7).cgColor
+        cardSheet.layer.borderWidth = 1.2
         cardSheet.layer.shadowColor = UIColor.black.cgColor
         cardSheet.layer.shadowOpacity = 0.3
         cardSheet.layer.shadowRadius = 18
         cardSheet.layer.shadowOffset = .init(width: 0, height: 6)
         cardSheet.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(cardSheet)
+
+        let topBand = UIView()
+        topBand.backgroundColor = TinctureVault.cobaltSky
+        topBand.translatesAutoresizingMaskIntoConstraints = false
+        cardSheet.addSubview(topBand)
+        NSLayoutConstraint.activate([
+            topBand.topAnchor.constraint(equalTo: cardSheet.topAnchor),
+            topBand.leadingAnchor.constraint(equalTo: cardSheet.leadingAnchor),
+            topBand.trailingAnchor.constraint(equalTo: cardSheet.trailingAnchor),
+            topBand.heightAnchor.constraint(equalToConstant: 8)
+        ])
 
         let pad: CGFloat = HeftRuler.isPad ? 64 : 18
         let widthFill = cardSheet.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -pad * 2)
@@ -96,13 +109,13 @@ final class KnobsLoftController: UIViewController {
         cardSheet.addSubview(column)
 
         NSLayoutConstraint.activate([
-            column.topAnchor.constraint(equalTo: cardSheet.topAnchor, constant: 22),
+            column.topAnchor.constraint(equalTo: cardSheet.topAnchor, constant: 30),
             column.leadingAnchor.constraint(equalTo: cardSheet.leadingAnchor, constant: 22),
             column.trailingAnchor.constraint(equalTo: cardSheet.trailingAnchor, constant: -22),
             column.bottomAnchor.constraint(equalTo: cardSheet.bottomAnchor, constant: -22),
-            closeStud.widthAnchor.constraint(equalToConstant: 38),
-            closeStud.heightAnchor.constraint(equalToConstant: 38),
-            resetCrest.heightAnchor.constraint(equalToConstant: 50)
+            closeStud.widthAnchor.constraint(equalToConstant: 36),
+            closeStud.heightAnchor.constraint(equalToConstant: 36),
+            resetCrest.heightAnchor.constraint(equalToConstant: 48)
         ])
 
         resetCrest.grip = { [weak self] in self?.askReset() }
@@ -113,8 +126,8 @@ final class KnobsLoftController: UIViewController {
         footerScribe.text = "Mahjong Sorter v1.0\nMelds and runs are tracked locally for stat tracking only."
 
         for knob in [sfxToggle, hapticToggle, musicToggle] {
-            knob.heightAnchor.constraint(equalToConstant: 30).isActive = true
-            knob.widthAnchor.constraint(equalToConstant: 54).isActive = true
+            knob.heightAnchor.constraint(equalToConstant: 28).isActive = true
+            knob.widthAnchor.constraint(equalToConstant: 58).isActive = true
         }
     }
 

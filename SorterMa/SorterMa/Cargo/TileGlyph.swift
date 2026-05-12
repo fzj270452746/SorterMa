@@ -25,6 +25,14 @@ enum TileFamily: Int, CaseIterable, Codable {
         case .bamboo:    return "S"
         }
     }
+
+    var kanji: String {
+        switch self {
+        case .character: return "萬"
+        case .dot:       return "筒"
+        case .bamboo:    return "索"
+        }
+    }
 }
 
 enum TileFlair: Int, Codable, CaseIterable {

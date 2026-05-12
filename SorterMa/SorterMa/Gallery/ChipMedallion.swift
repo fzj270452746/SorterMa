@@ -7,27 +7,35 @@ import UIKit
 
 final class ChipMedallion: UIView {
 
-    private let backplate = PlinthGradient(hues: [TinctureVault.duskPlum, TinctureVault.abyssIndigo])
+    private let canvas = UIView()
+    private let stripe = UIView()
     private let glyph = UIImageView()
     private let captionTag = UILabel()
     private let valueText = UILabel()
+    private var accent: UIColor = TinctureVault.cobaltSky
 
     init(emblem: String, caption: String) {
         super.init(frame: .zero)
         glyph.image = UIImage(systemName: emblem)
-        glyph.tintColor = .white
+        glyph.tintColor = TinctureVault.cinderGrey
         glyph.contentMode = .scaleAspectFit
-        glyph.preferredSymbolConfiguration = .init(pointSize: 14, weight: .bold)
+        glyph.preferredSymbolConfiguration = .init(pointSize: 12, weight: .bold)
 
         captionTag.text = caption
-        captionTag.textColor = UIColor.white.withAlphaComponent(0.7)
-        captionTag.font = GlyphScribe.body(11, medium: true)
+        captionTag.textColor = TinctureVault.cinderGrey
+        captionTag.font = GlyphScribe.body(10, medium: true)
+        captionTag.adjustsFontSizeToFitWidth = true
+        captionTag.minimumScaleFactor = 0.6
+        captionTag.numberOfLines = 1
+        captionTag.lineBreakMode = .byClipping
+        captionTag.setContentCompressionResistancePriority(.required, for: .horizontal)
+        captionTag.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         valueText.text = "0"
-        valueText.textColor = .white
-        valueText.font = GlyphScribe.digit(20)
+        valueText.textColor = TinctureVault.velvetNight
+        valueText.font = GlyphScribe.digit(18)
         valueText.adjustsFontSizeToFitWidth = true
-        valueText.minimumScaleFactor = 0.6
+        valueText.minimumScaleFactor = 0.5
 
         configure()
     }
@@ -35,14 +43,16 @@ final class ChipMedallion: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func configure() {
-        addSubview(backplate)
-        backplate.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            backplate.topAnchor.constraint(equalTo: topAnchor),
-            backplate.leadingAnchor.constraint(equalTo: leadingAnchor),
-            backplate.trailingAnchor.constraint(equalTo: trailingAnchor),
-            backplate.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
+        canvas.backgroundColor = TinctureVault.softIvory
+        canvas.layer.cornerRadius = 3
+        canvas.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.4).cgColor
+        canvas.layer.borderWidth = 0.6
+        canvas.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(canvas)
+
+        stripe.backgroundColor = accent
+        stripe.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(stripe)
 
         let head = UIStackView(arrangedSubviews: [glyph, captionTag])
         head.axis = .horizontal
@@ -54,33 +64,37 @@ final class ChipMedallion: UIView {
         column.spacing = 2
         column.alignment = .leading
         column.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(column)
+        canvas.addSubview(column)
+
         NSLayoutConstraint.activate([
-            column.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            column.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -10),
-            column.centerYAnchor.constraint(equalTo: centerYAnchor),
-            glyph.widthAnchor.constraint(equalToConstant: 18),
-            glyph.heightAnchor.constraint(equalToConstant: 18)
+            canvas.topAnchor.constraint(equalTo: topAnchor),
+            canvas.leadingAnchor.constraint(equalTo: leadingAnchor),
+            canvas.trailingAnchor.constraint(equalTo: trailingAnchor),
+            canvas.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            stripe.topAnchor.constraint(equalTo: canvas.topAnchor),
+            stripe.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            stripe.bottomAnchor.constraint(equalTo: canvas.bottomAnchor),
+            stripe.widthAnchor.constraint(equalToConstant: 4),
+
+            column.leadingAnchor.constraint(equalTo: stripe.trailingAnchor, constant: 8),
+            column.trailingAnchor.constraint(lessThanOrEqualTo: canvas.trailingAnchor, constant: -8),
+            column.centerYAnchor.constraint(equalTo: canvas.centerYAnchor),
+            glyph.widthAnchor.constraint(equalToConstant: 14),
+            glyph.heightAnchor.constraint(equalToConstant: 14)
         ])
-
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.18
-        layer.shadowRadius = 6
-        layer.shadowOffset = .init(width: 0, height: 3)
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        backplate.layer.cornerRadius = HeftRuler.corner(14)
-        backplate.clipsToBounds = true
+    func paint(_ hues: [UIColor]) {
+        accent = hues.first ?? TinctureVault.cobaltSky
+        stripe.backgroundColor = accent
+        glyph.tintColor = accent
     }
-
-    func paint(_ hues: [UIColor]) { backplate.dye(with: hues) }
 
     func updateValue(_ text: String) {
         valueText.text = text
         UIView.animate(withDuration: 0.18, animations: {
-            self.valueText.transform = CGAffineTransform(scaleX: 1.16, y: 1.16)
+            self.valueText.transform = CGAffineTransform(scaleX: 1.12, y: 1.12)
         }, completion: { _ in
             UIView.animate(withDuration: 0.18) {
                 self.valueText.transform = .identity

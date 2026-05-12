@@ -39,38 +39,56 @@ final class StagingLane: SKNode {
     required init?(coder: NSCoder) { fatalError() }
 
     private func forge() {
-        let radius: CGFloat = 18
+        let radius: CGFloat = 4
         let pane = SKShapeNode(rectOf: dimensions, cornerRadius: radius)
-        pane.fillColor = familyHue().withAlphaComponent(0.18)
-        pane.strokeColor = familyHue().withAlphaComponent(0.55)
-        pane.lineWidth = 1.6
+        pane.fillColor = TinctureVault.softIvory
+        pane.strokeColor = familyHue()
+        pane.lineWidth = 1.2
         pane.zPosition = 0
         addChild(pane)
         lanePane.path = pane.path
         lanePane.zPosition = 0
 
+        let topBand = SKShapeNode(rectOf: CGSize(width: dimensions.width, height: 6))
+        topBand.fillColor = familyHue()
+        topBand.strokeColor = .clear
+        topBand.position = CGPoint(x: 0, y: dimensions.height / 2 - 3)
+        topBand.zPosition = 0.5
+        addChild(topBand)
+
         perilGlow.path = pane.path
         perilGlow.fillColor = .clear
         perilGlow.strokeColor = TinctureVault.perilCrimson
-        perilGlow.lineWidth = 3.4
-        perilGlow.glowWidth = 10
+        perilGlow.lineWidth = 2.2
+        perilGlow.glowWidth = 4
         perilGlow.alpha = 0
         perilGlow.zPosition = 1
         addChild(perilGlow)
 
-        nameTag.text = family.lexeme
-        nameTag.fontSize = 14
-        nameTag.fontColor = .white
+        let kanjiNode = SKLabelNode(fontNamed: "Georgia-Bold")
+        kanjiNode.text = family.kanji
+        kanjiNode.fontSize = 13
+        kanjiNode.fontColor = .white
+        kanjiNode.horizontalAlignmentMode = .left
+        kanjiNode.verticalAlignmentMode = .center
+        kanjiNode.position = CGPoint(x: -dimensions.width / 2 + 10,
+                                     y: dimensions.height / 2 - 3)
+        kanjiNode.zPosition = 0.6
+        addChild(kanjiNode)
+
+        nameTag.text = family.lexeme.uppercased()
+        nameTag.fontSize = 11
+        nameTag.fontColor = TinctureVault.velvetNight
         nameTag.horizontalAlignmentMode = .left
-        nameTag.position = CGPoint(x: -dimensions.width / 2 + 14,
+        nameTag.position = CGPoint(x: -dimensions.width / 2 + 30,
                                    y: dimensions.height / 2 - 22)
         addChild(nameTag)
 
         countTag.text = "0/\(capacity)"
-        countTag.fontSize = 12
-        countTag.fontColor = UIColor.white.withAlphaComponent(0.85)
+        countTag.fontSize = 11
+        countTag.fontColor = TinctureVault.cinderGrey
         countTag.horizontalAlignmentMode = .right
-        countTag.position = CGPoint(x: dimensions.width / 2 - 14,
+        countTag.position = CGPoint(x: dimensions.width / 2 - 12,
                                     y: dimensions.height / 2 - 22)
         addChild(countTag)
     }

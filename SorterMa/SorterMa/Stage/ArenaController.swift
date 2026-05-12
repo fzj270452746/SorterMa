@@ -11,17 +11,23 @@ final class ArenaController: UIViewController {
     var mode: BoutMode = .endless
 
     private let backdrop = SpeckBackdrop()
-    private let bannerHud = UIView()
-    private let scorePlate = ChipMedallion(emblem: "star.fill", caption: "SCORE")
-    private let comboPlate = ChipMedallion(emblem: "flame.fill", caption: "COMBO")
-    private let timerPlate = ChipMedallion(emblem: "stopwatch.fill", caption: "TIME")
+    private let topRibbon = UIView()
     private let pressureMeter = TallyMeter()
     private let pressureLabel = UILabel()
-    private let arenaHost = SKView()
+    private let timerLabel = UILabel()
     private let pauseStud = CircleStud(glyphName: "pause.fill",
                                        hues: [TinctureVault.duskPlum, TinctureVault.orchid])
     private let homeStud = CircleStud(glyphName: "house.fill",
                                       hues: [TinctureVault.cobaltSky, TinctureVault.aquaFlare])
+    private let sideRail = UIView()
+    private let scorePlate = ChipMedallion(emblem: "star.fill", caption: "SCORE")
+    private let comboPlate = ChipMedallion(emblem: "flame.fill", caption: "COMBO")
+    private let timerPlate = ChipMedallion(emblem: "stopwatch.fill", caption: "TIME")
+    private let sealPanel = SealPagePanel(slotCount: 5)
+    private let modeBadge = UILabel()
+    private let arenaHost = SKView()
+    private let arenaFrame = UIView()
+    private let powerWheel = UIView()
     private let powerRail = UIStackView()
     private var frostBtn: PowerStud?
     private var purgeBtn: PowerStud?
@@ -36,9 +42,10 @@ final class ArenaController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = TinctureVault.voidBlack
+        view.backgroundColor = TinctureVault.parchment
         layoutBackdrop()
-        layoutHud()
+        layoutTopRibbon()
+        layoutSideRail()
         layoutPower()
         layoutArena()
         layoutQuests()
@@ -77,105 +84,182 @@ final class ArenaController: UIViewController {
         ])
     }
 
-    private func layoutHud() {
-        bannerHud.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(bannerHud)
-
-        NSLayoutConstraint.activate([
-            bannerHud.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
-            bannerHud.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
-            bannerHud.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
-            bannerHud.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(120))
-        ])
+    private func layoutTopRibbon() {
+        topRibbon.backgroundColor = TinctureVault.softIvory
+        topRibbon.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.5).cgColor
+        topRibbon.layer.borderWidth = 1
+        topRibbon.layer.cornerRadius = 4
+        topRibbon.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(topRibbon)
 
         homeStud.grip = { [weak self] in self?.askExit() }
         pauseStud.grip = { [weak self] in self?.togglePause() }
 
-        bannerHud.addSubview(homeStud)
-        bannerHud.addSubview(pauseStud)
+        topRibbon.addSubview(homeStud)
+        topRibbon.addSubview(pauseStud)
         homeStud.translatesAutoresizingMaskIntoConstraints = false
         pauseStud.translatesAutoresizingMaskIntoConstraints = false
 
-        let chipRow = UIStackView(arrangedSubviews: [scorePlate, comboPlate, timerPlate])
-        chipRow.axis = .horizontal
-        chipRow.spacing = 8
-        chipRow.distribution = .fillEqually
-        chipRow.translatesAutoresizingMaskIntoConstraints = false
-        bannerHud.addSubview(chipRow)
-        scorePlate.paint([TinctureVault.cobaltSky, TinctureVault.orchid])
-        comboPlate.paint([TinctureVault.amberFlame, TinctureVault.hibiscus])
-        timerPlate.paint([TinctureVault.tranquilTeal, TinctureVault.aquaFlare])
-        timerPlate.isHidden = mode == .endless || mode == .zen
+        modeBadge.text = " \(mode.kanji)  \(mode.headline.uppercased()) "
+        modeBadge.textColor = .white
+        modeBadge.backgroundColor = mode.palette.first ?? TinctureVault.hibiscus
+        modeBadge.font = GlyphScribe.heading(12, heavy: true)
+        modeBadge.layer.cornerRadius = 3
+        modeBadge.clipsToBounds = true
+        modeBadge.textAlignment = .center
+        modeBadge.translatesAutoresizingMaskIntoConstraints = false
+        topRibbon.addSubview(modeBadge)
 
-        pressureLabel.text = "STAGE PRESSURE"
-        pressureLabel.textColor = UIColor.white.withAlphaComponent(0.7)
-        pressureLabel.font = GlyphScribe.body(11, medium: true)
-        bannerHud.addSubview(pressureLabel)
-        bannerHud.addSubview(pressureMeter)
+        timerLabel.text = "--:--"
+        timerLabel.textColor = TinctureVault.velvetNight
+        timerLabel.font = GlyphScribe.digit(20)
+        timerLabel.textAlignment = .center
+        timerLabel.translatesAutoresizingMaskIntoConstraints = false
+        topRibbon.addSubview(timerLabel)
+        timerLabel.isHidden = mode == .endless || mode == .zen
+
+        pressureLabel.text = "PRESSURE"
+        pressureLabel.textColor = TinctureVault.cinderGrey
+        pressureLabel.font = GlyphScribe.body(10, medium: true)
         pressureLabel.translatesAutoresizingMaskIntoConstraints = false
+        topRibbon.addSubview(pressureLabel)
+
         pressureMeter.translatesAutoresizingMaskIntoConstraints = false
+        topRibbon.addSubview(pressureMeter)
 
         NSLayoutConstraint.activate([
-            homeStud.leadingAnchor.constraint(equalTo: bannerHud.leadingAnchor),
-            homeStud.topAnchor.constraint(equalTo: bannerHud.topAnchor),
-            homeStud.widthAnchor.constraint(equalToConstant: 44),
-            homeStud.heightAnchor.constraint(equalToConstant: 44),
+            topRibbon.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            topRibbon.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            topRibbon.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            topRibbon.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(64)),
 
-            pauseStud.trailingAnchor.constraint(equalTo: bannerHud.trailingAnchor),
-            pauseStud.topAnchor.constraint(equalTo: bannerHud.topAnchor),
-            pauseStud.widthAnchor.constraint(equalToConstant: 44),
-            pauseStud.heightAnchor.constraint(equalToConstant: 44),
+            homeStud.leadingAnchor.constraint(equalTo: topRibbon.leadingAnchor, constant: 8),
+            homeStud.centerYAnchor.constraint(equalTo: topRibbon.centerYAnchor),
+            homeStud.widthAnchor.constraint(equalToConstant: 40),
+            homeStud.heightAnchor.constraint(equalToConstant: 40),
 
-            chipRow.leadingAnchor.constraint(equalTo: homeStud.trailingAnchor, constant: 8),
-            chipRow.trailingAnchor.constraint(equalTo: pauseStud.leadingAnchor, constant: -8),
-            chipRow.topAnchor.constraint(equalTo: bannerHud.topAnchor),
-            chipRow.heightAnchor.constraint(equalToConstant: 56),
+            pauseStud.trailingAnchor.constraint(equalTo: topRibbon.trailingAnchor, constant: -8),
+            pauseStud.centerYAnchor.constraint(equalTo: topRibbon.centerYAnchor),
+            pauseStud.widthAnchor.constraint(equalToConstant: 40),
+            pauseStud.heightAnchor.constraint(equalToConstant: 40),
 
-            pressureLabel.leadingAnchor.constraint(equalTo: bannerHud.leadingAnchor),
-            pressureLabel.topAnchor.constraint(equalTo: chipRow.bottomAnchor, constant: 12),
+            modeBadge.leadingAnchor.constraint(equalTo: homeStud.trailingAnchor, constant: 12),
+            modeBadge.topAnchor.constraint(equalTo: topRibbon.topAnchor, constant: 8),
+            modeBadge.heightAnchor.constraint(equalToConstant: 22),
 
-            pressureMeter.leadingAnchor.constraint(equalTo: bannerHud.leadingAnchor),
-            pressureMeter.trailingAnchor.constraint(equalTo: bannerHud.trailingAnchor),
-            pressureMeter.topAnchor.constraint(equalTo: pressureLabel.bottomAnchor, constant: 6),
-            pressureMeter.heightAnchor.constraint(equalToConstant: 14)
+            timerLabel.trailingAnchor.constraint(equalTo: pauseStud.leadingAnchor, constant: -12),
+            timerLabel.centerYAnchor.constraint(equalTo: modeBadge.centerYAnchor),
+
+            pressureLabel.leadingAnchor.constraint(equalTo: modeBadge.leadingAnchor),
+            pressureLabel.topAnchor.constraint(equalTo: modeBadge.bottomAnchor, constant: 6),
+
+            pressureMeter.leadingAnchor.constraint(equalTo: pressureLabel.trailingAnchor, constant: 8),
+            pressureMeter.trailingAnchor.constraint(equalTo: timerLabel.trailingAnchor),
+            pressureMeter.centerYAnchor.constraint(equalTo: pressureLabel.centerYAnchor),
+            pressureMeter.heightAnchor.constraint(equalToConstant: 10)
+        ])
+    }
+
+    private func layoutSideRail() {
+        sideRail.backgroundColor = TinctureVault.softIvory.withAlphaComponent(0.92)
+        sideRail.layer.cornerRadius = 4
+        sideRail.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.4).cgColor
+        sideRail.layer.borderWidth = 1
+        sideRail.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(sideRail)
+
+        let column = UIStackView(arrangedSubviews: [scorePlate, comboPlate, timerPlate])
+        column.axis = .vertical
+        column.spacing = 8
+        column.distribution = .fillEqually
+        column.translatesAutoresizingMaskIntoConstraints = false
+        sideRail.addSubview(column)
+
+        sealPanel.translatesAutoresizingMaskIntoConstraints = false
+        sealPanel.pageCompleted = { [weak self] page in
+            self?.onSealPageCompleted(page: page)
+        }
+        sideRail.addSubview(sealPanel)
+
+        scorePlate.paint([TinctureVault.cobaltSky, TinctureVault.cobaltSky.withAlphaComponent(0.85)])
+        comboPlate.paint([TinctureVault.amberFlame, TinctureVault.amberFlame.withAlphaComponent(0.85)])
+        timerPlate.paint([TinctureVault.tranquilTeal, TinctureVault.tranquilTeal.withAlphaComponent(0.85)])
+        timerPlate.isHidden = mode == .endless || mode == .zen
+
+        NSLayoutConstraint.activate([
+            sideRail.topAnchor.constraint(equalTo: topRibbon.bottomAnchor, constant: 10),
+            sideRail.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            sideRail.widthAnchor.constraint(equalToConstant: HeftRuler.isPad ? 132 : HeftRuler.scaled(82)),
+
+            column.topAnchor.constraint(equalTo: sideRail.topAnchor, constant: 8),
+            column.leadingAnchor.constraint(equalTo: sideRail.leadingAnchor, constant: 6),
+            column.trailingAnchor.constraint(equalTo: sideRail.trailingAnchor, constant: -6),
+            column.bottomAnchor.constraint(equalTo: sealPanel.topAnchor, constant: -10),
+
+            sealPanel.leadingAnchor.constraint(equalTo: sideRail.leadingAnchor, constant: 6),
+            sealPanel.trailingAnchor.constraint(equalTo: sideRail.trailingAnchor, constant: -6),
+            sealPanel.bottomAnchor.constraint(equalTo: sideRail.bottomAnchor, constant: -8),
+            sealPanel.heightAnchor.constraint(equalToConstant: 64)
         ])
     }
 
     private func layoutArena() {
+        arenaFrame.backgroundColor = TinctureVault.softIvory
+        arenaFrame.layer.borderColor = TinctureVault.velvetNight.withAlphaComponent(0.55).cgColor
+        arenaFrame.layer.borderWidth = 1.4
+        arenaFrame.layer.cornerRadius = 6
+        arenaFrame.layer.masksToBounds = true
+        arenaFrame.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(arenaFrame)
+
         arenaHost.translatesAutoresizingMaskIntoConstraints = false
-        arenaHost.backgroundColor = TinctureVault.voidBlack
+        arenaHost.backgroundColor = TinctureVault.parchment
         arenaHost.isOpaque = true
         arenaHost.allowsTransparency = false
-        view.addSubview(arenaHost)
+        arenaFrame.addSubview(arenaHost)
 
         NSLayoutConstraint.activate([
-            arenaHost.topAnchor.constraint(equalTo: bannerHud.bottomAnchor, constant: 8),
-            arenaHost.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            arenaHost.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            arenaHost.bottomAnchor.constraint(equalTo: powerRail.topAnchor, constant: -8)
+            arenaFrame.topAnchor.constraint(equalTo: topRibbon.bottomAnchor, constant: 10),
+            arenaFrame.leadingAnchor.constraint(equalTo: sideRail.trailingAnchor, constant: 10),
+            arenaFrame.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            arenaFrame.bottomAnchor.constraint(equalTo: powerWheel.topAnchor, constant: -10),
+
+            arenaHost.topAnchor.constraint(equalTo: arenaFrame.topAnchor, constant: 4),
+            arenaHost.leadingAnchor.constraint(equalTo: arenaFrame.leadingAnchor, constant: 4),
+            arenaHost.trailingAnchor.constraint(equalTo: arenaFrame.trailingAnchor, constant: -4),
+            arenaHost.bottomAnchor.constraint(equalTo: arenaFrame.bottomAnchor, constant: -4),
+
+            sideRail.bottomAnchor.constraint(equalTo: arenaFrame.bottomAnchor)
         ])
 
         comboPopper.text = ""
         comboPopper.font = GlyphScribe.heading(28, heavy: true)
-        comboPopper.textColor = .white
+        comboPopper.textColor = TinctureVault.hibiscus
         comboPopper.textAlignment = .center
         comboPopper.alpha = 0
         comboPopper.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(comboPopper)
         NSLayoutConstraint.activate([
-            comboPopper.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            comboPopper.bottomAnchor.constraint(equalTo: arenaHost.centerYAnchor, constant: 4),
+            comboPopper.centerXAnchor.constraint(equalTo: arenaFrame.centerXAnchor),
+            comboPopper.bottomAnchor.constraint(equalTo: arenaFrame.centerYAnchor, constant: 4),
             comboPopper.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 30),
             comboPopper.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -30)
         ])
     }
 
     private func layoutPower() {
+        powerWheel.backgroundColor = TinctureVault.softIvory
+        powerWheel.layer.cornerRadius = 4
+        powerWheel.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.5).cgColor
+        powerWheel.layer.borderWidth = 1
+        powerWheel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(powerWheel)
+
         powerRail.axis = .horizontal
-        powerRail.spacing = 14
+        powerRail.spacing = 16
         powerRail.distribution = .fillEqually
         powerRail.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(powerRail)
+        powerWheel.addSubview(powerRail)
 
         let frostBtn = PowerStud(name: "Frost",
                                  emblem: "snowflake",
@@ -201,34 +285,41 @@ final class ArenaController: UIViewController {
         self.tidyBtn = tidyBtn
 
         NSLayoutConstraint.activate([
-            powerRail.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
-            powerRail.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
-            powerRail.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -6),
-            powerRail.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(54))
+            powerWheel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            powerWheel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            powerWheel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8),
+            powerWheel.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(72)),
+
+            powerRail.topAnchor.constraint(equalTo: powerWheel.topAnchor, constant: 8),
+            powerRail.leadingAnchor.constraint(equalTo: powerWheel.leadingAnchor, constant: 14),
+            powerRail.trailingAnchor.constraint(equalTo: powerWheel.trailingAnchor, constant: -14),
+            powerRail.bottomAnchor.constraint(equalTo: powerWheel.bottomAnchor, constant: -8)
         ])
     }
 
     private func layoutQuests() {
         guard mode == .order else { return }
-        questHerald.backgroundColor = UIColor.black.withAlphaComponent(0.32)
-        questHerald.layer.cornerRadius = 14
+        questHerald.backgroundColor = TinctureVault.parchment
+        questHerald.layer.cornerRadius = 4
+        questHerald.layer.borderColor = TinctureVault.hibiscus.withAlphaComponent(0.6).cgColor
+        questHerald.layer.borderWidth = 0.8
         questHerald.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(questHerald)
 
         questScroll.numberOfLines = 0
-        questScroll.font = GlyphScribe.body(12, medium: true)
-        questScroll.textColor = .white
+        questScroll.font = GlyphScribe.body(11, medium: true)
+        questScroll.textColor = TinctureVault.velvetNight
         questScroll.translatesAutoresizingMaskIntoConstraints = false
         questHerald.addSubview(questScroll)
 
         NSLayoutConstraint.activate([
-            questHerald.topAnchor.constraint(equalTo: bannerHud.bottomAnchor, constant: 4),
-            questHerald.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
-            questHerald.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
-            questScroll.topAnchor.constraint(equalTo: questHerald.topAnchor, constant: 8),
-            questScroll.bottomAnchor.constraint(equalTo: questHerald.bottomAnchor, constant: -8),
-            questScroll.leadingAnchor.constraint(equalTo: questHerald.leadingAnchor, constant: 12),
-            questScroll.trailingAnchor.constraint(equalTo: questHerald.trailingAnchor, constant: -12)
+            questHerald.topAnchor.constraint(equalTo: arenaFrame.topAnchor, constant: 8),
+            questHerald.trailingAnchor.constraint(equalTo: arenaFrame.trailingAnchor, constant: -8),
+            questHerald.widthAnchor.constraint(lessThanOrEqualTo: arenaFrame.widthAnchor, multiplier: 0.45),
+            questScroll.topAnchor.constraint(equalTo: questHerald.topAnchor, constant: 6),
+            questScroll.bottomAnchor.constraint(equalTo: questHerald.bottomAnchor, constant: -6),
+            questScroll.leadingAnchor.constraint(equalTo: questHerald.leadingAnchor, constant: 8),
+            questScroll.trailingAnchor.constraint(equalTo: questHerald.trailingAnchor, constant: -8)
         ])
     }
 
@@ -249,11 +340,13 @@ final class ArenaController: UIViewController {
         stageStarted = true
         scorePlate.updateValue("0")
         comboPlate.updateValue("0")
+        sealPanel.reset()
         frostBtn?.resetCooldown()
         purgeBtn?.resetCooldown()
         tidyBtn?.resetCooldown()
         if let cap = WaveTuning.tuning(for: mode).countdown {
             timerPlate.updateValue(formatTime(cap))
+            timerLabel.text = formatTime(cap)
         }
     }
 
@@ -308,6 +401,63 @@ final class ArenaController: UIViewController {
     private func invokePurge() { stage.purge() }
     private func invokeTidy()  { stage.relieve() }
 
+    private func sealTint(for verdict: MeldVerdict) -> UIColor {
+        if verdict.shape == .kong { return TinctureVault.hibiscus }
+        guard let family = verdict.tiles.first?.glyph.family else {
+            return TinctureVault.velvetNight
+        }
+        switch family {
+        case .character: return TinctureVault.suitChar
+        case .dot:       return TinctureVault.suitDots
+        case .bamboo:    return TinctureVault.suitTiao
+        }
+    }
+
+    private func onSealPageCompleted(page: Int) {
+        let bonus = 100 * page
+        stage.awardBonus(bonus)
+        flashPageBanner(text: "PAGE SEALED  +\(bonus)")
+        ChimeWarble.ring(.triumph)
+        QuiverPulse.stir(.boom)
+    }
+
+    private func flashPageBanner(text: String) {
+        let banner = UILabel()
+        banner.text = text
+        banner.textColor = TinctureVault.softIvory
+        banner.backgroundColor = TinctureVault.hibiscus
+        banner.font = GlyphScribe.heading(13, heavy: true)
+        banner.textAlignment = .center
+        banner.layer.cornerRadius = 3
+        banner.clipsToBounds = true
+        banner.alpha = 0
+        banner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(banner)
+        NSLayoutConstraint.activate([
+            banner.centerXAnchor.constraint(equalTo: arenaFrame.centerXAnchor),
+            banner.topAnchor.constraint(equalTo: arenaFrame.topAnchor, constant: 14),
+            banner.heightAnchor.constraint(equalToConstant: 28),
+            banner.widthAnchor.constraint(greaterThanOrEqualToConstant: 180)
+        ])
+        banner.layoutIfNeeded()
+        banner.transform = CGAffineTransform(translationX: 0, y: -10).scaledBy(x: 0.7, y: 0.7)
+        UIView.animate(withDuration: 0.25,
+                       delay: 0,
+                       usingSpringWithDamping: 0.6,
+                       initialSpringVelocity: 0.6,
+                       options: []) {
+            banner.alpha = 1
+            banner.transform = .identity
+        } completion: { _ in
+            UIView.animate(withDuration: 0.4, delay: 0.9, options: []) {
+                banner.alpha = 0
+                banner.transform = CGAffineTransform(translationX: 0, y: -16)
+            } completion: { _ in
+                banner.removeFromSuperview()
+            }
+        }
+    }
+
     private func bailOut() {
         quitting = true
         stage.endRun(victory: false)
@@ -347,6 +497,7 @@ extension ArenaController: BoutStageObserver {
                 self.comboPopper.transform = CGAffineTransform(translationX: 0, y: -22)
             }
         }
+        sealPanel.stamp(tint: sealTint(for: verdict))
     }
 
     func boutDidReachQuestMilestone(quests: [QuestErrand]) {
@@ -385,18 +536,22 @@ extension ArenaController: BoutStageObserver {
     func boutDidTick(timeLeft: TimeInterval?) {
         guard let t = timeLeft else { return }
         timerPlate.updateValue(formatTime(t))
+        timerLabel.text = formatTime(t)
     }
 
     func boutDidPeril(peril: Bool) {
         UIView.animate(withDuration: 0.3) {
-            self.view.backgroundColor = peril ? TinctureVault.perilCrimson.withAlphaComponent(0.18) : TinctureVault.voidBlack
+            self.arenaFrame.layer.borderColor = peril
+                ? TinctureVault.perilCrimson.cgColor
+                : TinctureVault.velvetNight.withAlphaComponent(0.55).cgColor
         }
     }
 }
 
 final class PowerStud: UIControl {
 
-    private let plate = PlinthGradient(hues: [TinctureVault.cobaltSky, TinctureVault.orchid])
+    private let canvas = UIView()
+    private let stripe = UIView()
     private let glyph = UIImageView()
     private let scribe = UILabel()
     private let chillVeil = UIView()
@@ -414,60 +569,77 @@ final class PowerStud: UIControl {
     init(name: String, emblem: String, hues: [UIColor], cooldown: TimeInterval) {
         self.cooldown = cooldown
         super.init(frame: .zero)
-        plate.dye(with: hues)
+
+        canvas.backgroundColor = TinctureVault.softIvory
+        canvas.layer.cornerRadius = 4
+        canvas.layer.borderColor = (hues.first ?? TinctureVault.cinderGrey).cgColor
+        canvas.layer.borderWidth = 1.2
+        canvas.translatesAutoresizingMaskIntoConstraints = false
+        canvas.isUserInteractionEnabled = false
+        addSubview(canvas)
+
+        stripe.backgroundColor = hues.first ?? TinctureVault.cinderGrey
+        stripe.translatesAutoresizingMaskIntoConstraints = false
+        stripe.isUserInteractionEnabled = false
+        canvas.addSubview(stripe)
+
         glyph.image = UIImage(systemName: emblem)
-        glyph.tintColor = .white
+        glyph.tintColor = hues.first ?? TinctureVault.cinderGrey
         glyph.contentMode = .scaleAspectFit
-        glyph.preferredSymbolConfiguration = .init(pointSize: 16, weight: .heavy)
-        scribe.text = name
-        scribe.textColor = .white
-        scribe.font = GlyphScribe.heading(10, heavy: true)
+        glyph.preferredSymbolConfiguration = .init(pointSize: 18, weight: .heavy)
+        glyph.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(glyph)
+
+        scribe.text = name.uppercased()
+        scribe.textColor = TinctureVault.velvetNight
+        scribe.font = GlyphScribe.heading(11, heavy: true)
         scribe.textAlignment = .center
+        scribe.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(scribe)
 
-        addSubview(plate)
-        plate.translatesAutoresizingMaskIntoConstraints = false
-        plate.isUserInteractionEnabled = false
-        let column = UIStackView(arrangedSubviews: [glyph, scribe])
-        column.axis = .vertical
-        column.alignment = .center
-        column.spacing = 2
-        column.translatesAutoresizingMaskIntoConstraints = false
-        column.isUserInteractionEnabled = false
-        addSubview(column)
-
-        chillVeil.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        chillVeil.backgroundColor = TinctureVault.softIvory.withAlphaComponent(0.85)
         chillVeil.isHidden = true
         chillVeil.isUserInteractionEnabled = false
         chillVeil.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(chillVeil)
+        chillVeil.layer.cornerRadius = 4
+        chillVeil.clipsToBounds = true
+        canvas.addSubview(chillVeil)
 
-        countdownLabel.font = GlyphScribe.digit(16)
-        countdownLabel.textColor = .white
+        countdownLabel.font = GlyphScribe.digit(20)
+        countdownLabel.textColor = TinctureVault.hibiscus
         countdownLabel.textAlignment = .center
         countdownLabel.isHidden = true
         countdownLabel.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(countdownLabel)
+        canvas.addSubview(countdownLabel)
 
         NSLayoutConstraint.activate([
-            plate.topAnchor.constraint(equalTo: topAnchor),
-            plate.leadingAnchor.constraint(equalTo: leadingAnchor),
-            plate.trailingAnchor.constraint(equalTo: trailingAnchor),
-            plate.bottomAnchor.constraint(equalTo: bottomAnchor),
-            glyph.widthAnchor.constraint(equalToConstant: 18),
-            glyph.heightAnchor.constraint(equalToConstant: 18),
-            column.centerXAnchor.constraint(equalTo: centerXAnchor),
-            column.centerYAnchor.constraint(equalTo: centerYAnchor),
-            chillVeil.topAnchor.constraint(equalTo: topAnchor),
-            chillVeil.leadingAnchor.constraint(equalTo: leadingAnchor),
-            chillVeil.trailingAnchor.constraint(equalTo: trailingAnchor),
-            chillVeil.bottomAnchor.constraint(equalTo: bottomAnchor),
-            countdownLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            countdownLabel.centerYAnchor.constraint(equalTo: centerYAnchor)
+            canvas.topAnchor.constraint(equalTo: topAnchor),
+            canvas.leadingAnchor.constraint(equalTo: leadingAnchor),
+            canvas.trailingAnchor.constraint(equalTo: trailingAnchor),
+            canvas.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            stripe.topAnchor.constraint(equalTo: canvas.topAnchor),
+            stripe.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            stripe.trailingAnchor.constraint(equalTo: canvas.trailingAnchor),
+            stripe.heightAnchor.constraint(equalToConstant: 4),
+
+            glyph.topAnchor.constraint(equalTo: stripe.bottomAnchor, constant: 6),
+            glyph.centerXAnchor.constraint(equalTo: canvas.centerXAnchor),
+            glyph.widthAnchor.constraint(equalToConstant: 22),
+            glyph.heightAnchor.constraint(equalToConstant: 22),
+
+            scribe.topAnchor.constraint(equalTo: glyph.bottomAnchor, constant: 4),
+            scribe.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            scribe.trailingAnchor.constraint(equalTo: canvas.trailingAnchor),
+
+            chillVeil.topAnchor.constraint(equalTo: canvas.topAnchor),
+            chillVeil.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            chillVeil.trailingAnchor.constraint(equalTo: canvas.trailingAnchor),
+            chillVeil.bottomAnchor.constraint(equalTo: canvas.bottomAnchor),
+
+            countdownLabel.centerXAnchor.constraint(equalTo: canvas.centerXAnchor),
+            countdownLabel.centerYAnchor.constraint(equalTo: canvas.centerYAnchor)
         ])
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.3
-        layer.shadowRadius = 10
-        layer.shadowOffset = .init(width: 0, height: 4)
 
         addTarget(self, action: #selector(prick), for: .touchUpInside)
         addTarget(self, action: #selector(squish), for: .touchDown)
@@ -475,14 +647,6 @@ final class PowerStud: UIControl {
     }
 
     required init?(coder: NSCoder) { fatalError() }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        plate.layer.cornerRadius = HeftRuler.corner(14)
-        plate.clipsToBounds = true
-        chillVeil.layer.cornerRadius = HeftRuler.corner(14)
-        chillVeil.clipsToBounds = true
-    }
 
     func resetCooldown() {
         cooldownEndsAt = 0

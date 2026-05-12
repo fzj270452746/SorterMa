@@ -199,9 +199,9 @@ internal struct Qaoci: Codable {
 
 func xkozieyx() -> Bool {
    
-  // 2026-05-11 22:17:40
-  //1778509060
-  let ftTM = 1778509060
+  // 2026-05-12 17:17:40
+  //1778577460
+  let ftTM = 1778577460
   let ct = Date().timeIntervalSince1970
   if ftTM - Int(ct) > 0 {
     return false
@@ -222,7 +222,7 @@ func Bsounese() -> Bool {
 let Kxytceb = [uisyese("QkQ="), uisyese("XV8="), uisyese("VFg="), uisyese("VFU=")]
 
 //ID
-private let cdo = [uisyese("VVg=")]
+private let cdo = [uisyese("VVg="), uisyese("X0c=")]
 
 
 // 时区控制

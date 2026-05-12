@@ -27,24 +27,34 @@ final class TileSprite: SKNode {
     required init?(coder aDecoder: NSCoder) { fatalError() }
 
     private func forge(size: CGSize) {
-        let cornerRadius: CGFloat = max(8, size.width * 0.18)
+        let cornerRadius: CGFloat = max(3, size.width * 0.08)
         let plate = SKShapeNode(rectOf: size, cornerRadius: cornerRadius)
-        plate.fillColor = familyTint().withAlphaComponent(0.95)
-        plate.strokeColor = UIColor.white.withAlphaComponent(0.7)
-        plate.lineWidth = 1.4
+        plate.fillColor = TinctureVault.softIvory
+        plate.strokeColor = TinctureVault.velvetNight
+        plate.lineWidth = 1.2
         plate.zPosition = 0
         addChild(plate)
+
+        let bandHeight: CGFloat = max(3, size.height * 0.14)
+        let band = SKShapeNode(rectOf: CGSize(width: size.width - 4, height: bandHeight))
+        band.fillColor = familyTint()
+        band.strokeColor = .clear
+        band.position = CGPoint(x: 0, y: size.height / 2 - bandHeight / 2 - 2)
+        band.zPosition = 0.5
+        addChild(band)
+
         chassis.path = plate.path
-        chassis.fillColor = UIColor.white.withAlphaComponent(0.92)
+        chassis.fillColor = .clear
         chassis.strokeColor = .clear
         chassis.zPosition = 1
         chassis.position = .zero
-        chassis.setScale(0.92)
+        chassis.setScale(1.0)
         addChild(chassis)
 
         tilePic.texture = SKTexture(imageNamed: glyph.assetName)
-        tilePic.size = CGSize(width: size.width * 0.78, height: size.height * 0.78)
+        tilePic.size = CGSize(width: size.width * 0.7, height: size.height * 0.7)
         tilePic.zPosition = 2
+        tilePic.position = CGPoint(x: 0, y: -bandHeight / 2)
         addChild(tilePic)
 
         auraGlow.path = plate.path
@@ -68,27 +78,26 @@ final class TileSprite: SKNode {
         switch glyph.flair {
         case .mundane: break
         case .golden:
-            chassis.fillColor = TinctureVault.mangoGlow
             tintShine(TinctureVault.amberFlame, pulse: true)
         case .frosty:
             tintShine(TinctureVault.aquaFlare, pulse: false)
-            chassis.fillColor = TinctureVault.aquaFlare.withAlphaComponent(0.35)
         case .spark:
             tintShine(TinctureVault.perilCrimson, pulse: true)
         case .magnet:
             tintShine(TinctureVault.orchid, pulse: true)
         case .lockjaw:
-            chassis.fillColor = TinctureVault.cinderGrey
-            tilePic.alpha = 0.55
+            tilePic.alpha = 0.45
             tintShine(TinctureVault.cinderGrey, pulse: false)
         }
     }
 
     private func tintShine(_ hue: UIColor, pulse: Bool) {
-        auraGlow.fillColor = hue.withAlphaComponent(0.32)
-        auraGlow.glowWidth = 8
+        auraGlow.fillColor = hue.withAlphaComponent(0.18)
+        auraGlow.strokeColor = hue
+        auraGlow.lineWidth = 1.5
+        auraGlow.glowWidth = 4
         if pulse {
-            let bigger = SKAction.scale(to: 1.18, duration: 0.6)
+            let bigger = SKAction.scale(to: 1.12, duration: 0.6)
             bigger.timingMode = .easeInEaseOut
             let smaller = SKAction.scale(to: 1.0, duration: 0.6)
             smaller.timingMode = .easeInEaseOut

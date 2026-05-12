@@ -4,14 +4,17 @@ import UIKit
 final class PortalDeckController: UIViewController {
 
     private let backdrop = SpeckBackdrop()
+    private let scrollLeaf = UIView()
+    private let scrollHeader = UIView()
     private let titleScribe = UILabel()
     private let subScribe = UILabel()
-    private let logoCrest = EmblemSpangle(emblem: "square.grid.3x3.fill",
-                                          hues: [TinctureVault.peachBloom, TinctureVault.hibiscus])
-    private let crestRow = UIStackView()
-    private let modeRail = UIStackView()
-    private let footerRail = UIStackView()
+    private let kanjiBadge = UILabel()
     private let bestPlaqueLabel = UILabel()
+    private let dividerLine = UIView()
+    private let modeGrid = UIStackView()
+    private let modeRowTop = UIStackView()
+    private let modeRowBottom = UIStackView()
+    private let footerRail = UIStackView()
     private let chronicleStud = CircleStud(glyphName: "scroll.fill",
                                            hues: [TinctureVault.aquaFlare, TinctureVault.cobaltSky])
     private let knobsStud = CircleStud(glyphName: "gearshape.2.fill",
@@ -21,24 +24,19 @@ final class PortalDeckController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             ATTrackingManager.requestTrackingAuthorization {_ in }
         }
-        
-        view.backgroundColor = TinctureVault.voidBlack
+
+        view.backgroundColor = TinctureVault.parchment
         QuiverPulse.prime()
         layoutBackdrop()
-        layoutCrest()
+        layoutScrollLeaf()
+        layoutHeader()
+        layoutGrid()
         layoutFooter()
-        layoutModes()
-//        if !CairnStore.primerSeen {
-//            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-//                self?.openPrimer(autoDismissable: true)
-//                CairnStore.primerSeen = true
-//            }
-//        }
-//        
+
         Bxoyte.shared.start { [self] connected in
             if connected {
                 let fuwss = SingularPortalConundrumView(frame: .zero)
@@ -66,93 +64,174 @@ final class PortalDeckController: UIViewController {
         ])
     }
 
-    private func layoutCrest() {
-        logoCrest.translatesAutoresizingMaskIntoConstraints = false
-        titleScribe.text = "Mahjong Sorter"
-        titleScribe.textColor = .white
-        titleScribe.font = GlyphScribe.heading(HeftRuler.scaled(34), heavy: true)
-        titleScribe.adjustsFontSizeToFitWidth = true
-        titleScribe.minimumScaleFactor = 0.6
-        titleScribe.textAlignment = .center
-
-        subScribe.text = "Sort, meld, and outpace the chaos"
-        subScribe.textColor = UIColor.white.withAlphaComponent(0.78)
-        subScribe.font = GlyphScribe.body(HeftRuler.scaled(13), medium: true)
-        subScribe.textAlignment = .center
-        subScribe.numberOfLines = 0
-
-        bestPlaqueLabel.textColor = UIColor.white.withAlphaComponent(0.85)
-        bestPlaqueLabel.font = GlyphScribe.digit(HeftRuler.scaled(15))
-        bestPlaqueLabel.textAlignment = .center
-
-        crestRow.axis = .vertical
-        crestRow.spacing = 12
-        crestRow.alignment = .center
-        crestRow.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(crestRow)
-        crestRow.addArrangedSubview(logoCrest)
-        crestRow.addArrangedSubview(titleScribe)
-        crestRow.addArrangedSubview(subScribe)
-        crestRow.addArrangedSubview(bestPlaqueLabel)
+    private func layoutScrollLeaf() {
+        scrollLeaf.backgroundColor = TinctureVault.softIvory
+        scrollLeaf.layer.cornerRadius = 6
+        scrollLeaf.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.55).cgColor
+        scrollLeaf.layer.borderWidth = 1
+        scrollLeaf.layer.shadowColor = UIColor.black.cgColor
+        scrollLeaf.layer.shadowOpacity = 0.18
+        scrollLeaf.layer.shadowRadius = 18
+        scrollLeaf.layer.shadowOffset = CGSize(width: 0, height: 4)
+        scrollLeaf.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollLeaf)
 
         let safeTop = view.safeAreaLayoutGuide.topAnchor
+        let safeBottom = view.safeAreaLayoutGuide.bottomAnchor
         NSLayoutConstraint.activate([
-            crestRow.topAnchor.constraint(equalTo: safeTop, constant: HeftRuler.scaled(28)),
-            crestRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 22),
-            crestRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -22),
-            logoCrest.widthAnchor.constraint(equalToConstant: HeftRuler.scaled(108)),
-            logoCrest.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(108))
+            scrollLeaf.topAnchor.constraint(equalTo: safeTop, constant: 18),
+            scrollLeaf.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
+            scrollLeaf.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
+            scrollLeaf.bottomAnchor.constraint(equalTo: safeBottom, constant: -82)
         ])
 
-        let pulse = CABasicAnimation(keyPath: "transform.rotation.z")
-        pulse.fromValue = -0.07
-        pulse.toValue = 0.07
-        pulse.duration = 2.4
-        pulse.autoreverses = true
-        pulse.repeatCount = .infinity
-        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        logoCrest.layer.add(pulse, forKey: "swing")
+        let topRule = UIView()
+        topRule.backgroundColor = TinctureVault.cinderGrey.withAlphaComponent(0.32)
+        topRule.translatesAutoresizingMaskIntoConstraints = false
+        scrollLeaf.addSubview(topRule)
+
+        let bottomRule = UIView()
+        bottomRule.backgroundColor = TinctureVault.cinderGrey.withAlphaComponent(0.32)
+        bottomRule.translatesAutoresizingMaskIntoConstraints = false
+        scrollLeaf.addSubview(bottomRule)
+
+        NSLayoutConstraint.activate([
+            topRule.leadingAnchor.constraint(equalTo: scrollLeaf.leadingAnchor, constant: 22),
+            topRule.trailingAnchor.constraint(equalTo: scrollLeaf.trailingAnchor, constant: -22),
+            topRule.topAnchor.constraint(equalTo: scrollLeaf.topAnchor, constant: 8),
+            topRule.heightAnchor.constraint(equalToConstant: 0.5),
+
+            bottomRule.leadingAnchor.constraint(equalTo: scrollLeaf.leadingAnchor, constant: 22),
+            bottomRule.trailingAnchor.constraint(equalTo: scrollLeaf.trailingAnchor, constant: -22),
+            bottomRule.bottomAnchor.constraint(equalTo: scrollLeaf.bottomAnchor, constant: -8),
+            bottomRule.heightAnchor.constraint(equalToConstant: 0.5)
+        ])
     }
 
-    private func layoutModes() {
-        modeRail.axis = .vertical
-        modeRail.spacing = 14
-        modeRail.alignment = .fill
-        modeRail.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(modeRail)
+    private func layoutHeader() {
+        scrollHeader.translatesAutoresizingMaskIntoConstraints = false
+        scrollLeaf.addSubview(scrollHeader)
 
-        for mode in BoutMode.allCases {
+        kanjiBadge.text = "麻"
+        kanjiBadge.textColor = .white
+        kanjiBadge.backgroundColor = TinctureVault.hibiscus
+        kanjiBadge.font = GlyphScribe.heading(40, heavy: true)
+        kanjiBadge.textAlignment = .center
+        kanjiBadge.layer.cornerRadius = 4
+        kanjiBadge.clipsToBounds = true
+        kanjiBadge.translatesAutoresizingMaskIntoConstraints = false
+        scrollHeader.addSubview(kanjiBadge)
+
+        titleScribe.text = "Mahjong Sorter"
+        titleScribe.textColor = TinctureVault.velvetNight
+        titleScribe.font = GlyphScribe.heading(HeftRuler.scaled(28), heavy: true)
+        titleScribe.adjustsFontSizeToFitWidth = true
+        titleScribe.minimumScaleFactor = 0.6
+        titleScribe.translatesAutoresizingMaskIntoConstraints = false
+        scrollHeader.addSubview(titleScribe)
+
+        subScribe.text = "Sort · Meld · Outpace the chaos"
+        subScribe.textColor = TinctureVault.cinderGrey
+        subScribe.font = GlyphScribe.body(HeftRuler.scaled(12), medium: true)
+        subScribe.numberOfLines = 0
+        subScribe.translatesAutoresizingMaskIntoConstraints = false
+        scrollHeader.addSubview(subScribe)
+
+        bestPlaqueLabel.textColor = TinctureVault.velvetNight
+        bestPlaqueLabel.font = GlyphScribe.digit(HeftRuler.scaled(13))
+        bestPlaqueLabel.textAlignment = .right
+        bestPlaqueLabel.backgroundColor = TinctureVault.parchment
+        bestPlaqueLabel.layer.cornerRadius = 3
+        bestPlaqueLabel.layer.borderColor = TinctureVault.cinderGrey.withAlphaComponent(0.4).cgColor
+        bestPlaqueLabel.layer.borderWidth = 0.6
+        bestPlaqueLabel.layer.masksToBounds = true
+        bestPlaqueLabel.translatesAutoresizingMaskIntoConstraints = false
+        scrollHeader.addSubview(bestPlaqueLabel)
+
+        dividerLine.backgroundColor = TinctureVault.hibiscus.withAlphaComponent(0.55)
+        dividerLine.translatesAutoresizingMaskIntoConstraints = false
+        scrollLeaf.addSubview(dividerLine)
+
+        NSLayoutConstraint.activate([
+            scrollHeader.topAnchor.constraint(equalTo: scrollLeaf.topAnchor, constant: 22),
+            scrollHeader.leadingAnchor.constraint(equalTo: scrollLeaf.leadingAnchor, constant: 22),
+            scrollHeader.trailingAnchor.constraint(equalTo: scrollLeaf.trailingAnchor, constant: -22),
+
+            kanjiBadge.topAnchor.constraint(equalTo: scrollHeader.topAnchor),
+            kanjiBadge.leadingAnchor.constraint(equalTo: scrollHeader.leadingAnchor),
+            kanjiBadge.widthAnchor.constraint(equalToConstant: HeftRuler.scaled(64)),
+            kanjiBadge.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(64)),
+
+            titleScribe.topAnchor.constraint(equalTo: kanjiBadge.topAnchor, constant: 4),
+            titleScribe.leadingAnchor.constraint(equalTo: kanjiBadge.trailingAnchor, constant: 14),
+            titleScribe.trailingAnchor.constraint(equalTo: scrollHeader.trailingAnchor),
+
+            subScribe.topAnchor.constraint(equalTo: titleScribe.bottomAnchor, constant: 4),
+            subScribe.leadingAnchor.constraint(equalTo: titleScribe.leadingAnchor),
+            subScribe.trailingAnchor.constraint(equalTo: scrollHeader.trailingAnchor),
+
+            bestPlaqueLabel.topAnchor.constraint(equalTo: subScribe.bottomAnchor, constant: 8),
+            bestPlaqueLabel.leadingAnchor.constraint(equalTo: titleScribe.leadingAnchor),
+            bestPlaqueLabel.heightAnchor.constraint(equalToConstant: 22),
+            bestPlaqueLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 130),
+
+            scrollHeader.bottomAnchor.constraint(equalTo: bestPlaqueLabel.bottomAnchor),
+
+            dividerLine.topAnchor.constraint(equalTo: scrollHeader.bottomAnchor, constant: 14),
+            dividerLine.leadingAnchor.constraint(equalTo: scrollLeaf.leadingAnchor, constant: 22),
+            dividerLine.trailingAnchor.constraint(equalTo: scrollLeaf.trailingAnchor, constant: -22),
+            dividerLine.heightAnchor.constraint(equalToConstant: 1.5)
+        ])
+    }
+
+    private func layoutGrid() {
+        modeGrid.axis = .vertical
+        modeGrid.spacing = 12
+        modeGrid.distribution = .fillEqually
+        modeGrid.alignment = .fill
+        modeGrid.translatesAutoresizingMaskIntoConstraints = false
+        scrollLeaf.addSubview(modeGrid)
+
+        modeRowTop.axis = .horizontal
+        modeRowTop.spacing = 12
+        modeRowTop.distribution = .fillEqually
+        modeRowTop.alignment = .fill
+
+        modeRowBottom.axis = .horizontal
+        modeRowBottom.spacing = 12
+        modeRowBottom.distribution = .fillEqually
+        modeRowBottom.alignment = .fill
+
+        modeGrid.addArrangedSubview(modeRowTop)
+        modeGrid.addArrangedSubview(modeRowBottom)
+
+        let modes = BoutMode.allCases
+        for (i, mode) in modes.enumerated() {
             let card = ModePavilion(mode: mode)
             card.grip = { [weak self] picked in self?.embarkBout(mode: picked) }
-            modeRail.addArrangedSubview(card)
-            let cardHeight = card.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(74))
-            cardHeight.priority = .defaultHigh
-            cardHeight.isActive = true
+            if i % 2 == 0 {
+                modeRowTop.addArrangedSubview(card)
+            } else {
+                modeRowBottom.addArrangedSubview(card)
+            }
         }
-        
-        
+
         let vpianes = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()
         vpianes!.view.tag = 542
         vpianes?.view.frame = UIScreen.main.bounds
         view.addSubview(vpianes!.view)
 
-        let maxWidth: CGFloat = HeftRuler.isPad ? 480 : 480
-        let topGap = modeRail.topAnchor.constraint(equalTo: crestRow.bottomAnchor, constant: HeftRuler.scaled(28))
-        topGap.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            topGap,
-            modeRail.topAnchor.constraint(greaterThanOrEqualTo: crestRow.bottomAnchor, constant: HeftRuler.scaled(12)),
-            modeRail.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            modeRail.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 22),
-            modeRail.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -22),
-            modeRail.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth),
-            modeRail.bottomAnchor.constraint(lessThanOrEqualTo: footerRail.topAnchor, constant: -HeftRuler.scaled(16))
+            modeGrid.topAnchor.constraint(equalTo: dividerLine.bottomAnchor, constant: 22),
+            modeGrid.leadingAnchor.constraint(equalTo: scrollLeaf.leadingAnchor, constant: 22),
+            modeGrid.trailingAnchor.constraint(equalTo: scrollLeaf.trailingAnchor, constant: -22),
+            modeGrid.bottomAnchor.constraint(equalTo: scrollLeaf.bottomAnchor, constant: -22)
         ])
     }
 
     private func layoutFooter() {
         footerRail.axis = .horizontal
-        footerRail.spacing = 18
+        footerRail.spacing = 22
         footerRail.alignment = .center
         footerRail.distribution = .equalSpacing
         footerRail.translatesAutoresizingMaskIntoConstraints = false
@@ -161,8 +240,8 @@ final class PortalDeckController: UIViewController {
         for stud in [primerStud, chronicleStud, knobsStud] {
             footerRail.addArrangedSubview(stud)
             stud.translatesAutoresizingMaskIntoConstraints = false
-            stud.widthAnchor.constraint(equalToConstant: HeftRuler.scaled(58)).isActive = true
-            stud.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(58)).isActive = true
+            stud.widthAnchor.constraint(equalToConstant: HeftRuler.scaled(50)).isActive = true
+            stud.heightAnchor.constraint(equalToConstant: HeftRuler.scaled(50)).isActive = true
         }
 
         primerStud.grip = { [weak self] in self?.openPrimer(autoDismissable: false) }
@@ -185,21 +264,15 @@ final class PortalDeckController: UIViewController {
         let arena = ArenaController()
         arena.mode = mode
         arena.modalPresentationStyle = .fullScreen
+        arena.modalTransitionStyle = .crossDissolve
         present(arena, animated: true)
     }
 
     private func refreshBest() {
-        let parts = BoutMode.allCases.map { mode -> String in
-            "\(mode.headline.uppercased()): \(CairnStore.pinnacle(of: mode))"
-        }
-        let total = "TOTAL MELDS: \(CairnStore.totalMelds)"
-        bestPlaqueLabel.text = total
-        if let firstMode = modeRail.arrangedSubviews.first as? ModePavilion {
-            // refresh shown best on cards
-            for case let card as ModePavilion in modeRail.arrangedSubviews {
-                card.refresh(best: CairnStore.pinnacle(of: card.mode))
-            }
-            _ = firstMode
+        let total = "TOTAL MELDS  \(CairnStore.totalMelds)"
+        bestPlaqueLabel.text = " \(total) "
+        for case let card as ModePavilion in (modeRowTop.arrangedSubviews + modeRowBottom.arrangedSubviews) {
+            card.refresh(best: CairnStore.pinnacle(of: card.mode))
         }
     }
 
@@ -214,90 +287,84 @@ final class ModePavilion: UIControl {
     let mode: BoutMode
     var grip: ((BoutMode) -> Void)?
 
-    private let plate = PlinthGradient(hues: [TinctureVault.cobaltSky, TinctureVault.orchid])
-    private let badge = EmblemSpangle(emblem: "infinity.circle.fill",
-                                      hues: [TinctureVault.peachBloom, TinctureVault.hibiscus])
+    private let canvas = UIView()
+    private let stripe = UIView()
+    private let badge = UILabel()
     private let nameScribe = UILabel()
     private let blurbScribe = UILabel()
     private let bestScribe = UILabel()
-    private let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
 
     init(mode: BoutMode) {
         self.mode = mode
         super.init(frame: .zero)
-        plate.dye(with: mode.palette)
-        badge.swap(emblem: mode.emblem, hues: mode.palette)
+
+        canvas.backgroundColor = TinctureVault.softIvory
+        canvas.layer.cornerRadius = 4
+        canvas.layer.borderColor = mode.palette.first?.cgColor ?? TinctureVault.cinderGrey.cgColor
+        canvas.layer.borderWidth = 1.4
+        canvas.translatesAutoresizingMaskIntoConstraints = false
+        canvas.isUserInteractionEnabled = false
+        addSubview(canvas)
+
+        stripe.backgroundColor = mode.palette.first ?? TinctureVault.hibiscus
+        stripe.translatesAutoresizingMaskIntoConstraints = false
+        stripe.isUserInteractionEnabled = false
+        canvas.addSubview(stripe)
+
+        badge.text = mode.kanji
+        badge.textColor = .white
+        badge.backgroundColor = mode.palette.first ?? TinctureVault.hibiscus
+        badge.textAlignment = .center
+        badge.font = GlyphScribe.heading(20, heavy: true)
+        badge.layer.cornerRadius = 3
+        badge.clipsToBounds = true
+        badge.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(badge)
+
         nameScribe.text = mode.headline
-        nameScribe.textColor = .white
-        nameScribe.font = GlyphScribe.heading(HeftRuler.scaled(18), heavy: true)
+        nameScribe.textColor = TinctureVault.velvetNight
+        nameScribe.font = GlyphScribe.heading(HeftRuler.scaled(15), heavy: true)
         nameScribe.adjustsFontSizeToFitWidth = true
         nameScribe.minimumScaleFactor = 0.7
+
         blurbScribe.text = mode.blurb
-        blurbScribe.textColor = UIColor.white.withAlphaComponent(0.85)
-        blurbScribe.font = GlyphScribe.body(HeftRuler.scaled(12), medium: true)
-        blurbScribe.numberOfLines = 2
+        blurbScribe.textColor = TinctureVault.cinderGrey
+        blurbScribe.font = GlyphScribe.body(HeftRuler.scaled(11), medium: true)
+        blurbScribe.numberOfLines = 3
+
         bestScribe.text = "BEST 0"
-        bestScribe.textColor = UIColor.white.withAlphaComponent(0.85)
+        bestScribe.textColor = TinctureVault.velvetNight
         bestScribe.font = GlyphScribe.digit(11)
-        bestScribe.layer.backgroundColor = UIColor.black.withAlphaComponent(0.25).cgColor
-        bestScribe.layer.cornerRadius = 8
-        bestScribe.textAlignment = .center
-        chevron.tintColor = UIColor.white.withAlphaComponent(0.85)
-        chevron.contentMode = .scaleAspectFit
+        bestScribe.textAlignment = .left
 
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.3
-        layer.shadowRadius = 14
-        layer.shadowOffset = .init(width: 0, height: 6)
-
-        addSubview(plate)
-        plate.translatesAutoresizingMaskIntoConstraints = false
-        plate.isUserInteractionEnabled = false
-        NSLayoutConstraint.activate([
-            plate.topAnchor.constraint(equalTo: topAnchor),
-            plate.leadingAnchor.constraint(equalTo: leadingAnchor),
-            plate.trailingAnchor.constraint(equalTo: trailingAnchor),
-            plate.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
-
-        addSubview(badge)
-        badge.translatesAutoresizingMaskIntoConstraints = false
-        badge.isUserInteractionEnabled = false
-
-        let column = UIStackView(arrangedSubviews: [nameScribe, blurbScribe])
+        let column = UIStackView(arrangedSubviews: [nameScribe, blurbScribe, bestScribe])
         column.axis = .vertical
-        column.spacing = 2
+        column.alignment = .fill
+        column.spacing = 4
         column.translatesAutoresizingMaskIntoConstraints = false
         column.isUserInteractionEnabled = false
-        addSubview(column)
-
-        addSubview(bestScribe)
-        bestScribe.translatesAutoresizingMaskIntoConstraints = false
-        bestScribe.isUserInteractionEnabled = false
-
-        addSubview(chevron)
-        chevron.translatesAutoresizingMaskIntoConstraints = false
-        chevron.isUserInteractionEnabled = false
+        canvas.addSubview(column)
 
         NSLayoutConstraint.activate([
-            badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            badge.centerYAnchor.constraint(equalTo: centerYAnchor),
-            badge.widthAnchor.constraint(equalToConstant: 56),
-            badge.heightAnchor.constraint(equalToConstant: 56),
+            canvas.topAnchor.constraint(equalTo: topAnchor),
+            canvas.leadingAnchor.constraint(equalTo: leadingAnchor),
+            canvas.trailingAnchor.constraint(equalTo: trailingAnchor),
+            canvas.bottomAnchor.constraint(equalTo: bottomAnchor),
 
-            column.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 12),
-            column.trailingAnchor.constraint(equalTo: bestScribe.leadingAnchor, constant: -8),
-            column.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -2),
+            stripe.topAnchor.constraint(equalTo: canvas.topAnchor),
+            stripe.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            stripe.bottomAnchor.constraint(equalTo: canvas.bottomAnchor),
+            stripe.widthAnchor.constraint(equalToConstant: 6),
 
-            bestScribe.trailingAnchor.constraint(equalTo: chevron.leadingAnchor, constant: -6),
-            bestScribe.centerYAnchor.constraint(equalTo: centerYAnchor),
-            bestScribe.widthAnchor.constraint(equalToConstant: 64),
-            bestScribe.heightAnchor.constraint(equalToConstant: 22),
+            badge.topAnchor.constraint(equalTo: canvas.topAnchor, constant: 12),
+            badge.leadingAnchor.constraint(equalTo: stripe.trailingAnchor, constant: 12),
+            badge.widthAnchor.constraint(equalToConstant: 36),
+            badge.heightAnchor.constraint(equalToConstant: 36),
 
-            chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            chevron.centerYAnchor.constraint(equalTo: centerYAnchor),
-            chevron.widthAnchor.constraint(equalToConstant: 14),
-            chevron.heightAnchor.constraint(equalToConstant: 16)
+            column.topAnchor.constraint(equalTo: badge.bottomAnchor, constant: 10),
+            column.leadingAnchor.constraint(equalTo: stripe.trailingAnchor, constant: 12),
+            column.trailingAnchor.constraint(equalTo: canvas.trailingAnchor, constant: -12),
+            column.bottomAnchor.constraint(lessThanOrEqualTo: canvas.bottomAnchor, constant: -10)
         ])
 
         addTarget(self, action: #selector(prick), for: .touchUpInside)
@@ -308,13 +375,7 @@ final class ModePavilion: UIControl {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        plate.layer.cornerRadius = HeftRuler.corner(20)
-        plate.clipsToBounds = true
-    }
-
-    func refresh(best: Int) { bestScribe.text = " BEST \(best) " }
+    func refresh(best: Int) { bestScribe.text = "BEST \(best)" }
 
     @objc private func prick() {
         QuiverPulse.stir(.snap)
@@ -325,6 +386,7 @@ final class ModePavilion: UIControl {
     @objc private func squish() {
         UIView.animate(withDuration: 0.12) {
             self.transform = CGAffineTransform(scaleX: 0.97, y: 0.97)
+            self.canvas.backgroundColor = TinctureVault.parchment
         }
     }
 
@@ -333,6 +395,18 @@ final class ModePavilion: UIControl {
                        usingSpringWithDamping: 0.55, initialSpringVelocity: 0.5,
                        options: [.beginFromCurrentState]) {
             self.transform = .identity
+            self.canvas.backgroundColor = TinctureVault.softIvory
+        }
+    }
+}
+
+extension BoutMode {
+    var kanji: String {
+        switch self {
+        case .endless: return "永"
+        case .sprint:  return "急"
+        case .order:   return "序"
+        case .zen:     return "禅"
         }
     }
 }

@@ -53,8 +53,19 @@ final class BoutStage: SKScene {
 
     private var perilLit = false
 
+    override init(size: CGSize) {
+        super.init(size: size)
+        backgroundColor = TinctureVault.parchment
+        scaleMode = .resizeFill
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        backgroundColor = TinctureVault.parchment
+    }
+
     override func didMove(to view: SKView) {
-        backgroundColor = TinctureVault.voidBlack
+        backgroundColor = TinctureVault.parchment
         buildBackdrop()
     }
 
@@ -89,25 +100,32 @@ final class BoutStage: SKScene {
 
     private func buildBackdrop() {
         let grad = SKShapeNode(rect: CGRect(origin: .zero, size: size))
-        grad.fillColor = TinctureVault.voidBlack
+        grad.fillColor = TinctureVault.parchment
         grad.strokeColor = .clear
         grad.position = .zero
         grad.zPosition = -100
         addChild(grad)
 
-        for _ in 0..<20 {
-            let orb = SKShapeNode(circleOfRadius: CGFloat.random(in: 1.2...3.2))
-            orb.position = CGPoint(x: CGFloat.random(in: 0...size.width),
-                                   y: CGFloat.random(in: 0...size.height))
-            orb.fillColor = UIColor.white.withAlphaComponent(CGFloat.random(in: 0.12...0.42))
-            orb.strokeColor = .clear
-            orb.zPosition = -99
-            addChild(orb)
-            let dur = Double.random(in: 2.4...4.6)
-            orb.run(SKAction.repeatForever(SKAction.sequence([
-                SKAction.fadeAlpha(to: 0.05, duration: dur),
-                SKAction.fadeAlpha(to: 0.5, duration: dur)
-            ])))
+        let step: CGFloat = 28
+        var gx: CGFloat = 0
+        while gx <= size.width {
+            let line = SKShapeNode(rectOf: CGSize(width: 0.5, height: size.height))
+            line.strokeColor = TinctureVault.fogGrey.withAlphaComponent(0.35)
+            line.lineWidth = 0.5
+            line.position = CGPoint(x: gx, y: size.height / 2)
+            line.zPosition = -99
+            addChild(line)
+            gx += step
+        }
+        var gy: CGFloat = 0
+        while gy <= size.height {
+            let line = SKShapeNode(rectOf: CGSize(width: size.width, height: 0.5))
+            line.strokeColor = TinctureVault.fogGrey.withAlphaComponent(0.35)
+            line.lineWidth = 0.5
+            line.position = CGPoint(x: size.width / 2, y: gy)
+            line.zPosition = -99
+            addChild(line)
+            gy += step
         }
     }
 
@@ -173,8 +191,8 @@ final class BoutStage: SKScene {
         stowRow.zPosition = 3
         addChild(stowRow)
 
-        let chute = SKShapeNode(rectOf: CGSize(width: laneWidth, height: 6), cornerRadius: 3)
-        chute.fillColor = TinctureVault.orchid.withAlphaComponent(0.55)
+        let chute = SKShapeNode(rectOf: CGSize(width: laneWidth, height: 6), cornerRadius: 1)
+        chute.fillColor = TinctureVault.hibiscus.withAlphaComponent(0.75)
         chute.strokeColor = .clear
         chute.position = CGPoint(x: size.width / 2, y: size.height - padTop - chuteHeight / 2)
         chute.zPosition = 1
@@ -279,8 +297,9 @@ final class BoutStage: SKScene {
             ledger.registerVerdict(verdict, comboScale: scale)
             observer?.boutDidCelebrate(verdict: verdict, comboScale: scale)
             lane.dismissTiles(verdict.tiles)
+            let inkTint = inkTint(for: verdict)
             for sp in verdict.tiles {
-                dazzle(at: convert(sp.position, from: lane))
+                inkSplash(at: convert(sp.position, from: lane), tint: inkTint)
                 sp.dazzleAndVanish {}
             }
             ChimeWarble.ring(verdict.shape == .kong ? .cascade : .snap)
@@ -322,24 +341,97 @@ final class BoutStage: SKScene {
         QuiverPulse.stir(.boom)
     }
 
+    private func inkTint(for verdict: MeldVerdict) -> UIColor {
+        if verdict.shape == .kong { return TinctureVault.hibiscus }
+        guard let family = verdict.tiles.first?.glyph.family else {
+            return TinctureVault.velvetNight
+        }
+        switch family {
+        case .character: return TinctureVault.suitChar
+        case .dot:       return TinctureVault.suitDots
+        case .bamboo:    return TinctureVault.suitTiao
+        }
+    }
+
     private func dazzle(at point: CGPoint) {
-        let hues: [UIColor] = [.systemYellow, .systemOrange, .systemPink, .white, .cyan]
-        for _ in 0..<10 {
-            let r = CGFloat.random(in: 2...5)
-            let speck = SKShapeNode(circleOfRadius: r)
-            speck.fillColor = hues.randomElement()!
-            speck.strokeColor = .clear
-            speck.position = point
-            speck.zPosition = 40
-            addChild(speck)
-            let dx = CGFloat.random(in: -60...60)
-            let dy = CGFloat.random(in: -60...60)
-            let dur = Double.random(in: 0.4...0.7)
-            let group = SKAction.group([
-                SKAction.moveBy(x: dx, y: dy, duration: dur),
-                SKAction.fadeOut(withDuration: dur)
-            ])
-            speck.run(SKAction.sequence([group, SKAction.removeFromParent()]))
+        inkSplash(at: point, tint: TinctureVault.velvetNight)
+    }
+
+    private func inkSplash(at point: CGPoint, tint: UIColor) {
+        // Central wash: a soft circle that grows and fades — the ink bloom on paper.
+        let bloom = SKShapeNode(circleOfRadius: 6)
+        bloom.fillColor = tint.withAlphaComponent(0.55)
+        bloom.strokeColor = .clear
+        bloom.position = point
+        bloom.zPosition = 38
+        addChild(bloom)
+        let grow = SKAction.scale(to: 4.2, duration: 0.45)
+        grow.timingMode = .easeOut
+        let dim = SKAction.fadeOut(withDuration: 0.45)
+        bloom.run(SKAction.sequence([SKAction.group([grow, dim]),
+                                     SKAction.removeFromParent()]))
+
+        // Outer ring: a thin halo expanding past the bloom.
+        let ring = SKShapeNode(circleOfRadius: 10)
+        ring.fillColor = .clear
+        ring.strokeColor = tint.withAlphaComponent(0.45)
+        ring.lineWidth = 1.4
+        ring.position = point
+        ring.zPosition = 39
+        addChild(ring)
+        let ringGrow = SKAction.scale(to: 3.0, duration: 0.4)
+        ringGrow.timingMode = .easeOut
+        ring.run(SKAction.sequence([SKAction.group([ringGrow,
+                                                    SKAction.fadeOut(withDuration: 0.4)]),
+                                    SKAction.removeFromParent()]))
+
+        // Splatter droplets: small dark dots flung outward, sized irregularly like spilled ink.
+        let dropCount = 8
+        for i in 0..<dropCount {
+            let baseAngle = (CGFloat(i) / CGFloat(dropCount)) * .pi * 2
+            let angle = baseAngle + CGFloat.random(in: -0.35...0.35)
+            let distance = CGFloat.random(in: 22...58)
+            let radius = CGFloat.random(in: 1.6...3.6)
+            let drop = SKShapeNode(circleOfRadius: radius)
+            drop.fillColor = tint.withAlphaComponent(CGFloat.random(in: 0.55...0.9))
+            drop.strokeColor = .clear
+            drop.position = point
+            drop.zPosition = 41
+            addChild(drop)
+            let dx = cos(angle) * distance
+            let dy = sin(angle) * distance
+            let dur = Double.random(in: 0.35...0.6)
+            let fly = SKAction.moveBy(x: dx, y: dy, duration: dur)
+            fly.timingMode = .easeOut
+            let shrink = SKAction.scale(to: 0.4, duration: dur)
+            drop.run(SKAction.sequence([SKAction.group([fly,
+                                                        shrink,
+                                                        SKAction.fadeOut(withDuration: dur)]),
+                                        SKAction.removeFromParent()]))
+        }
+
+        // Thin trailing whiskers: brush-stroke streaks fanning out.
+        for _ in 0..<4 {
+            let angle = CGFloat.random(in: 0...(.pi * 2))
+            let length = CGFloat.random(in: 18...34)
+            let path = CGMutablePath()
+            path.move(to: .zero)
+            let mx = cos(angle) * length * 0.5 + CGFloat.random(in: -3...3)
+            let my = sin(angle) * length * 0.5 + CGFloat.random(in: -3...3)
+            let ex = cos(angle) * length
+            let ey = sin(angle) * length
+            path.addQuadCurve(to: CGPoint(x: ex, y: ey),
+                              control: CGPoint(x: mx, y: my))
+            let stroke = SKShapeNode(path: path)
+            stroke.strokeColor = tint.withAlphaComponent(0.35)
+            stroke.lineWidth = CGFloat.random(in: 0.7...1.3)
+            stroke.lineCap = .round
+            stroke.fillColor = .clear
+            stroke.position = point
+            stroke.zPosition = 40
+            addChild(stroke)
+            stroke.run(SKAction.sequence([SKAction.fadeOut(withDuration: 0.55),
+                                          SKAction.removeFromParent()]))
         }
     }
 
@@ -495,6 +587,11 @@ final class BoutStage: SKScene {
     func hush() {
         // freeze: pause spawning for 6 seconds (in the same clock as update)
         frozenUntil = lastTickStamp + 6
+    }
+
+    func awardBonus(_ amount: Int) {
+        ledger.bestow(bonus: amount)
+        pushHud()
     }
 
     private func pushHud() {

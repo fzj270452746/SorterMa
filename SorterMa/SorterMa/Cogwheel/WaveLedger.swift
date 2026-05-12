@@ -48,6 +48,10 @@ final class WaveLedger {
 
     func resetStreak() { streak = 0 }
 
+    func bestow(bonus: Int) {
+        score += max(0, bonus)
+    }
+
     private func bumpQuests(for verdict: MeldVerdict) {
         for i in 0..<quests.count {
             switch (quests[i].kind, verdict.shape) {
